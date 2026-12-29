@@ -9,324 +9,172 @@
 
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
       overflow: hidden;
       font-family: 'Fredoka', sans-serif;
       color: #5c3d2e;
-      background: #fff6ed;
+      background-color: #f7e6d7;
     }
 
-    .kitchen {
+    /* Contenitore a proporzioni fisse 16:9 centrato (stile gioco) */
+    .game-wrapper {
       position: relative;
-      width: 100%;
-      height: 100dvh;
-      display: grid;
-      grid-template-rows: 52px 1fr 228px;
-      background: linear-gradient(180deg, #fff8f1 0%, #f7e6d7 100%);
-    }
-
-    header {
+      width: 100%; height: 100dvh;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 0 18px;
-      background: rgba(255, 255, 255, 0.94);
-      border-bottom: 3px solid #e6be9f;
-      z-index: 30;
-    }
-    header h1 { margin: 0; font-size: 1.05rem; color: #d65a6e; }
-    .badge {
-      background: #ffd6cc;
-      border: 2px solid #e59886;
-      border-radius: 999px;
-      padding: 3px 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      justify-content: center;
     }
 
-    /* Fascia centrale: parete con finestra, 3 mensole e barra mestoli */
-    .wall {
+    .game-container {
       position: relative;
       width: 100%;
-      height: 100%;
-      display: grid;
-      grid-template-columns: 185px 1fr 185px;
-      align-items: start;
-      gap: 12px;
-      padding: 18px 18px 0;
-    }
-
-    /* Finestra a sinistra */
-    .window {
-      position: relative;
-      width: 100%;
-      height: 145px;
-      margin-top: 18px;
-      background: linear-gradient(180deg, #9ad4ff 0%, #e7f6ff 100%);
-      border: 5px solid #fff;
-      border-radius: 18px;
-      box-shadow: 0 6px 14px rgba(92,61,46,0.14), inset 0 0 0 2px #d8b49c;
+      max-width: 1200px;
+      aspect-ratio: 16 / 9;
+      background-image: url('cucina_bg.jpg');
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
       overflow: hidden;
     }
-    .window::before {
-      content: ''; position: absolute; left: 50%; top: 0; width: 5px; height: 100%;
-      background: #fff; transform: translateX(-50%);
+    @media (max-aspect-ratio: 16/9) {
+      .game-container { width: 100%; height: auto; }
     }
-    .window::after {
-      content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 5px;
-      background: #fff; transform: translateY(-50%);
+    @media (min-aspect-ratio: 16/9) {
+      .game-container { height: 100%; width: auto; }
     }
-    .sun {
-      position: absolute; top: 12px; right: 14px; width: 26px; height: 26px;
-      border-radius: 50%; background: #ffd166;
-    }
-    .curtain {
-      position: absolute; top: 0; width: 26px; height: 100%;
-      background: #ff9ebb; border-radius: 0 0 14px 14px; opacity: 0.9;
-    }
-    .curtain.l { left: 0; }
-    .curtain.r { right: 0; }
 
-    /* Mensole centrali */
-    .shelves-stack {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      padding-top: 4px;
+    /* UI Header */
+    .ui-header {
+      position: absolute; top: 12px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 50;
     }
-    .shelf-unit { display: flex; flex-direction: column; }
-    .shelf-label {
-      font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.04em; color: #7e4e31; margin: 0 0 4px 4px;
+    .title-box {
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid #ff9ebb;
+      border-radius: 18px;
+      padding: 6px 14px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #d65a6e;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.08);
     }
-    .shelf-items {
-      min-height: 76px;
+    .step-badge {
+      background: #ff758f;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Fumetto istruzioni al centro */
+    .instruction-bubble {
+      position: absolute; top: 68px; left: 50%; transform: translateX(-50%);
+      background: #ffffff; border: 3px solid #d65a6e; border-radius: 20px;
+      padding: 8px 18px; font-weight: 700; font-size: 0.92rem; text-align: center;
+      box-shadow: 0 5px 0 rgba(214,90,110,0.15); z-index: 45;
+    }
+
+    /* Mensole interattive posizionate sopra quelle disegnate sullo sfondo */
+    .shelves-layer {
+      position: absolute;
+      top: 21%; left: 36%; width: 59%; height: 15%;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 15px; z-index: 20;
+    }
+    .shelf-slot {
       display: flex; align-items: flex-end; justify-content: center;
-      gap: 8px; flex-wrap: wrap; padding: 0 4px 6px;
+      gap: 10px; height: 100%; padding-bottom: 2px;
     }
-    .plank {
-      position: relative; height: 12px;
-      background: linear-gradient(180deg, #e0b186, #b87c49);
-      border: 2px solid #7a4c2b; border-radius: 5px;
-      box-shadow: 0 4px 8px rgba(92,61,46,0.18);
-    }
-    .plank::before, .plank::after {
-      content: ''; position: absolute; top: 10px; width: 10px; height: 12px;
-      background: #9a6239; border: 2px solid #7a4c2b; border-top: none; border-radius: 0 0 4px 4px;
-    }
-    .plank::before { left: 18%; }
-    .plank::after { right: 18%; }
 
+    /* Elemento ingrediente */
     .item {
       display: flex; flex-direction: column; align-items: center; gap: 2px;
-      padding: 4px 7px; background: #fff; border: 2px solid #e6c1a8; border-radius: 12px;
+      padding: 4px 6px; background: #fff; border: 2.5px solid #f4cbb2; border-radius: 12px;
       font-size: 0.68rem; font-weight: 700; cursor: grab;
-      box-shadow: 0 3px 0 rgba(122,76,43,0.2); touch-action: none;
+      box-shadow: 0 3px 0 #b07d4f; touch-action: none; transition: transform 0.15s;
     }
-    .item.special { border-color: #f2849c; background: #fff3f6; }
+    .item.special { border-color: #ff758f; background: #fff3f6; box-shadow: 0 3px 0 #d97a92; }
     .item svg { width: 32px; height: 32px; }
     .item.dragging {
       position: fixed; z-index: 999; pointer-events: none;
       transform: scale(1.15); box-shadow: 0 12px 20px rgba(0,0,0,0.22);
     }
 
-    /* Barra mestoli a destra */
-    .rail-box { margin-top: 22px; display: flex; flex-direction: column; align-items: center; }
-    .rail {
-      width: 100%; height: 9px; background: #5d4037; border-radius: 999px;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.16);
+    /* Bilancia poggiata sul bancone in posizione naturale */
+    .scale-wrapper {
+      position: absolute;
+      bottom: 12%; left: 42%; width: 210px;
+      z-index: 25;
+      filter: drop-shadow(0 6px 10px rgba(92,61,46,0.25));
     }
-    .hooks {
-      width: 84%; display: flex; justify-content: space-between; margin-top: 2px;
-    }
-    .tool { display: flex; flex-direction: column; align-items: center; }
-    .ring { width: 8px; height: 8px; border: 2px solid #5d4037; border-radius: 50%; margin-bottom: -2px; }
-
-    /* Fascia bassa: frigo | bancone con bilancia | forno, tutti a terra */
-    .bottom-row {
-      position: relative;
-      width: 100%;
-      height: 228px;
-      display: grid;
-      grid-template-columns: 168px 1fr 184px;
-      align-items: end;
-      padding: 0 14px;
-    }
-
-    /* Pavimento continuo dietro ai mobili */
-    .floor {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 34px;
-      background: linear-gradient(180deg, #d8b396, #b88c6b);
-      border-top: 3px solid #9b6f4f;
-      z-index: 1;
-    }
-
-    .fridge {
-      position: relative; z-index: 3;
-      width: 148px; height: 224px;
-      background: linear-gradient(180deg, #dff3f0, #bfe3de);
-      border: 4px solid #5c3d2e; border-radius: 20px 20px 4px 4px;
-      box-shadow: 0 6px 12px rgba(92,61,46,0.16);
-    }
-    .fridge-top { height: 68px; border-bottom: 4px solid #5c3d2e; position: relative; }
-    .handle-t { position: absolute; right: 12px; bottom: 12px; width: 7px; height: 28px; background: #f1f5f9; border: 2px solid #5c3d2e; border-radius: 999px; }
-    .handle-b { position: absolute; right: 12px; top: 18px; width: 7px; height: 46px; background: #f1f5f9; border: 2px solid #5c3d2e; border-radius: 999px; }
-    .magnet { position: absolute; top: 88px; left: 22px; font-size: 1rem; }
-    .magnet.m2 { top: 116px; left: 52px; }
-
-    /* Bancone centrale poggiato sul pavimento */
-    .counter {
-      position: relative; z-index: 2;
-      width: 100%; height: 158px;
-      display: flex; flex-direction: column; justify-content: flex-end;
-    }
-    .counter-top {
-      position: relative; flex: 1;
-      display: flex; align-items: flex-end; justify-content: center;
-    }
-    .counter-edge {
-      height: 22px;
-      background: linear-gradient(180deg, #f8e8dc, #dfc0aa);
-      border-top: 3px solid #fffaf5; border-bottom: 3px solid #ad7a59;
-    }
-    .counter-body {
-      height: 68px;
-      background: linear-gradient(180deg, #cfa07e, #b37e5b);
-    }
-
-    /* Bilancia sul piano del bancone */
     .scale {
-      position: relative; z-index: 4;
-      width: 228px; display: flex; flex-direction: column; align-items: center;
-      filter: drop-shadow(0 6px 6px rgba(92,61,46,0.22));
+      display: flex; flex-direction: column; align-items: center;
     }
     .scale-plate {
-      width: 156px; height: 14px;
+      width: 146px; height: 14px;
       background: linear-gradient(180deg, #f1f5f9, #cbd5e1);
       border: 3px solid #5c3d2e; border-radius: 999px; transition: transform 0.15s;
     }
-    .scale.hit .scale-plate { transform: translateY(3px); }
-    .scale-neck { width: 30px; height: 10px; background: #94a3b8; border-left: 3px solid #5c3d2e; border-right: 3px solid #5c3d2e; }
+    .scale.hit .scale-plate { transform: translateY(4px); }
+    .scale-neck { width: 28px; height: 10px; background: #94a3b8; border-left: 3px solid #5c3d2e; border-right: 3px solid #5c3d2e; }
     .scale-body {
-      width: 220px; background: #fff; border: 4px solid #5c3d2e;
-      border-radius: 22px 22px 12px 12px; padding: 10px 14px; text-align: center;
+      width: 200px; background: #fff; border: 4px solid #5c3d2e;
+      border-radius: 20px 20px 10px 10px; padding: 8px 12px; text-align: center;
     }
     .scale-lcd {
-      background: #f4fbf7; border: 2px solid #99c2a2; border-radius: 10px;
-      padding: 4px 8px; font-size: 1.25rem; font-weight: 700; color: #2f6f4e;
+      background: #f4fbf7; border: 2px solid #99c2a2; border-radius: 8px;
+      padding: 4px 6px; font-size: 1.2rem; font-weight: 700; color: #2f6f4e;
     }
-    .scale-sub { margin-top: 4px; font-size: 0.72rem; color: #7c5846; font-weight: 600; }
-    .scale-feet { width: 186px; display: flex; justify-content: space-between; padding: 0 12px; }
-    .scale-feet span { width: 30px; height: 8px; background: #5c3d2e; border-radius: 0 0 6px 6px; }
+    .scale-sub { margin-top: 3px; font-size: 0.7rem; color: #7c5846; font-weight: 600; }
+    .scale-feet { width: 170px; display: flex; justify-content: space-between; padding: 0 10px; }
+    .scale-feet span { width: 28px; height: 7px; background: #5c3d2e; border-radius: 0 0 6px 6px; }
 
-    /* Mobile forno a destra appoggiato a terra */
-    .oven-cabinet {
-      position: relative; z-index: 3;
-      width: 168px; height: 178px;
-      background: #e6ccb2; border: 4px solid #5c3d2e; border-radius: 14px 14px 4px 4px;
-      padding: 10px; display: flex; flex-direction: column; gap: 8px;
-      box-shadow: 0 6px 12px rgba(92,61,46,0.16);
+    /* Particelle */
+    .particle {
+      position: fixed; pointer-events: none; z-index: 999; font-size: 1.4rem;
+      animation: floatUp 0.85s ease-out forwards;
     }
-    .oven-knobs {
-      display: flex; justify-content: space-around; align-items: center;
-      background: #fff8f2; border: 2px solid #b08968; border-radius: 8px; padding: 4px;
-    }
-    .oven-knobs span { width: 13px; height: 13px; border-radius: 50%; background: #d65a6e; border: 2px solid #5c3d2e; }
-    .oven-door {
-      flex: 1; background: linear-gradient(180deg, #3b302b, #5c473e);
-      border: 4px solid #7f5539; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
-    }
-
-    @media (max-width: 820px) {
-      .wall { grid-template-columns: 1fr; overflow-y: auto; gap: 8px; padding: 10px; }
-      .window, .rail-box { display: none; }
-      .shelves-stack { grid-template-columns: 1fr; gap: 6px; }
-      .bottom-row { grid-template-columns: 1fr; height: auto; padding: 0; }
-      .fridge, .oven-cabinet, .floor { display: none; }
-      .counter { height: auto; padding-top: 10px; }
-    }
+    @keyframes floatUp { 0% { transform: translateY(0) scale(0.8); opacity: 1; } 100% { transform: translateY(-75px) scale(1.4); opacity: 0; } }
   </style>
 </head>
 <body>
-  <div class="kitchen">
-    <header>
-      <h1>🥔 La Cucina del Cuore</h1>
-      <span class="badge">Layout Step 1c · Scena Allineata</span>
-    </header>
 
-    <section class="wall">
-      <div class="window" aria-hidden="true">
-        <div class="sun"></div>
-        <div class="curtain l"></div>
-        <div class="curtain r"></div>
+  <div class="game-wrapper">
+    <div class="game-container">
+      <!-- Header UI -->
+      <div class="ui-header">
+        <div class="title-box">🥔 La Cucina del Cuore</div>
+        <div class="step-badge" id="step-badge">Step 1/7</div>
       </div>
 
-      <div class="shelves-stack">
-        <div class="shelf-unit">
-          <div class="shelf-label">Ripiano Base</div>
-          <div class="shelf-items" id="shelf-base"></div>
-          <div class="plank"></div>
-        </div>
-        <div class="shelf-unit">
-          <div class="shelf-label">Ripiano Dispensa</div>
-          <div class="shelf-items" id="shelf-pantry"></div>
-          <div class="plank"></div>
-        </div>
-        <div class="shelf-unit">
-          <div class="shelf-label">Ripiano Speciale</div>
-          <div class="shelf-items" id="shelf-magic"></div>
-          <div class="plank"></div>
-        </div>
+      <!-- Istruzioni -->
+      <div class="instruction-bubble" id="instruction">Trascina la Farina 00 sulla bilancia fino a 250g!</div>
+
+      <!-- Mensole degli ingredienti (sovrapposte esattamente alle mensole dello sfondo) -->
+      <div class="shelves-layer">
+        <div class="shelf-slot" id="shelf-base"></div>
+        <div class="shelf-slot" id="shelf-pantry"></div>
+        <div class="shelf-slot" id="shelf-magic"></div>
       </div>
 
-      <div class="rail-box" aria-hidden="true">
-        <div class="rail"></div>
-        <div class="hooks">
-          <div class="tool"><div class="ring"></div><span style="font-size:1.6rem;">🥄</span></div>
-          <div class="tool"><div class="ring"></div>
-            <svg width="26" height="36" viewBox="0 0 36 48"><rect x="15" y="0" width="6" height="22" rx="3" fill="#8d5b36" stroke="#5c3d2e" stroke-width="2"/><path d="M8 22h20l-2 20a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#ffb4a2" stroke="#5c3d2e" stroke-width="2.5"/></svg>
+      <!-- Bilancia sul piano di lavoro -->
+      <div class="scale-wrapper">
+        <div class="scale" id="scale">
+          <div class="scale-plate"></div>
+          <div class="scale-neck"></div>
+          <div class="scale-body">
+            <div class="scale-lcd" id="lcd">0 g</div>
+            <div class="scale-sub">Pesa la Farina 00</div>
           </div>
-          <div class="tool"><div class="ring"></div>
-            <svg width="26" height="36" viewBox="0 0 36 48"><rect x="15" y="0" width="6" height="25" rx="3" fill="#b07d4f" stroke="#5c3d2e" stroke-width="2"/><ellipse cx="18" cy="34" rx="8" ry="11" fill="none" stroke="#5c3d2e" stroke-width="2.5"/></svg>
-          </div>
+          <div class="scale-feet"><span></span><span></span></div>
         </div>
       </div>
-    </section>
-
-    <section class="bottom-row">
-      <div class="floor" aria-hidden="true"></div>
-
-      <div class="fridge" aria-hidden="true">
-        <div class="fridge-top"><div class="handle-t"></div></div>
-        <div class="handle-b"></div>
-        <div class="magnet">🧲</div>
-        <div class="magnet m2">❤️</div>
-      </div>
-
-      <div class="counter">
-        <div class="counter-top">
-          <div class="scale" id="scale">
-            <div class="scale-plate"></div>
-            <div class="scale-neck"></div>
-            <div class="scale-body">
-              <div class="scale-lcd" id="lcd">0 g</div>
-              <div class="scale-sub">Trascina qui la Farina 00</div>
-            </div>
-            <div class="scale-feet"><span></span><span></span></div>
-          </div>
-        </div>
-        <div class="counter-edge"></div>
-        <div class="counter-body"></div>
-      </div>
-
-      <div class="oven-cabinet" aria-hidden="true">
-        <div class="oven-knobs"><span></span><span></span><span></span></div>
-        <div class="oven-door">🔥</div>
-      </div>
-    </section>
+    </div>
   </div>
 
   <script>
@@ -350,6 +198,17 @@
     const lcd = document.getElementById('lcd');
     let totalGrams = 0;
 
+    function spawnParticles(x, y, emoji) {
+      for (let i = 0; i < 6; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle'; p.textContent = emoji;
+        p.style.left = (x + (Math.random() * 50 - 25)) + 'px';
+        p.style.top = (y + (Math.random() * 20 - 10)) + 'px';
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 850);
+      }
+    }
+
     Object.entries(shelves).forEach(([key, list]) => {
       const container = document.getElementById('shelf-' + key);
       list.forEach(item => {
@@ -370,6 +229,7 @@
             totalGrams += item.grams || 10;
             lcd.textContent = `${totalGrams} g`;
             scale.classList.add('hit');
+            spawnParticles(e.clientX, e.clientY, item.id === 'farina' ? '🌾' : '✨');
             setTimeout(() => scale.classList.remove('hit'), 180);
           }
         });

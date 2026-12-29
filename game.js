@@ -516,14 +516,15 @@ function paintAt(clientX, clientY) {
 
 function finishSpreading() {
   if (step !== 'spread') return;
-  // Riempie l'ultimo pezzettino in modo pulito
-  fCtx.save();
-  fCtx.clip(heartPath);
-  fCtx.fillStyle = '#6b3e26';
-  fCtx.fillRect(0, 0, fillingCanvas.width, fillingCanvas.height);
-  fCtx.restore();
-
+  fCtx.clearRect(0, 0, fillingCanvas.width, fillingCanvas.height);
+  fillingCanvas.style.display = 'none';
   fillingCanvas.classList.remove('active');
+
+  const fillLayer = document.getElementById('cake-filling-layer');
+  if (fillLayer) fillLayer.style.opacity = 1;
+  cakeBatter.setAttribute('fill', '#e3a869');
+  cakeBatter.style.opacity = 1;
+
   spreadControls.style.display = 'none';
   step = 'decorate';
   stepBadge.textContent = 'Step 9/9';
@@ -531,7 +532,7 @@ function finishSpreading() {
   cakeControls.style.display = 'flex';
   finishBtn.style.display = 'inline-block';
   SFX.chime();
-  sayPotato('Ora glassa e decora! 😍');
+  sayPotato('Chiusa col secondo strato! Ora glassa! 😍');
 }
 
 fillingCanvas.addEventListener('pointerdown', (e) => {
@@ -597,5 +598,6 @@ finishBtn.addEventListener('click', (e) => {
 document.getElementById('restart-btn').addEventListener('click', () => location.reload());
 
 renderShelves();
+
 
 

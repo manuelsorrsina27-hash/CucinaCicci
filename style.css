@@ -762,3 +762,22 @@ html, body {
     z-index: 95;
   }
 }
+
+/* === FIX TRITATUTTO + STRATO SUPERIORE + GLASSA === */
+#chopper-zone {
+  position: absolute !important;
+  bottom: 37.2% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  display: none;
+}
+#chopper-zone.active {
+  display: block !important;
+}
+.chopper-hint {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  margin-top: 0 !important;
+}

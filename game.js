@@ -1,60 +1,107 @@
 ﻿let audioCtx = null;
 let soundOn = true;
+let lastSwirlTime = 0;
+
+function ensureAudio() {
+  if (!soundOn) return null;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
 
 document.getElementById('sound-btn').addEventListener('click', (e) => {
   soundOn = !soundOn;
   e.target.textContent = soundOn ? '🔊' : '🔇';
 });
 
-function playTone(freq, type = 'sine', dur = 0.13) {
-  if (!soundOn) return;
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + dur);
-}
+// Suoni morbidi e sincronizzati
+const SFX = {
+  pick() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(340, t); o.frequency.exponentialRampToValueAtTime(480, t + 0.06);
+    g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.08);
+  },
+  pop(pitch = 1) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(320 * pitch, t); o.frequency.exponentialRampToValueAtTime(620 * pitch, t + 0.09);
+    g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.12);
+  },
+  crack() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 0.06, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.015));
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1800;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    src.connect(filter).connect(g).connect(ctx.destination); src.start(t);
+  },
+  swirl() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const now = performance.now();
+    if (now - lastSwirlTime < 220) return;
+    lastSwirlTime = now;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(220, t); o.frequency.linearRampToValueAtTime(280, t + 0.12);
+    g.gain.setValueAtTime(0.035, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.15);
+  },
+  toss() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(560, t + 0.16);
+    g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.19);
+  },
+  ding() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    [880, 1318.5].forEach((f, idx) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(idx === 0 ? 0.08 : 0.03, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.95);
+    });
+  },
+  chime() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t + i * 0.09);
+      g.gain.setValueAtTime(0.07, t + i * 0.09);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.09 + 0.35);
+      o.connect(g).connect(ctx.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.38);
+    });
+  },
+  nope() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(190, t); o.frequency.linearRampToValueAtTime(140, t + 0.1);
+    g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.13);
+  }
+};
 
 const shelves = {
   base: [
-    {
-      id: 'farina', label: 'Farina 00', emoji: '🌾', grams: 125,
-      svg: '<svg viewBox="0 0 60 60"><path d="M16 14h28l4 38H12z" fill="#fff5e4" stroke="#5c3d2e" stroke-width="3"/><text x="30" y="39" font-size="13" font-weight="700" text-anchor="middle" fill="#9c6644">00</text></svg>'
-    },
-    {
-      id: 'uova', label: 'Uova', emoji: '🥚',
-      svg: '<svg viewBox="0 0 60 60"><ellipse cx="30" cy="32" rx="15" ry="20" fill="#fde4cf" stroke="#5c3d2e" stroke-width="3"/></svg>'
-    }
+    { id: 'farina', label: 'Farina 00', emoji: '🌾', grams: 125, svg: '<svg viewBox="0 0 60 60"><path d="M16 14h28l4 38H12z" fill="#fff5e4" stroke="#5c3d2e" stroke-width="3"/><text x="30" y="39" font-size="13" font-weight="700" text-anchor="middle" fill="#9c6644">00</text></svg>' },
+    { id: 'uova', label: 'Uova', emoji: '🥚', svg: '<svg viewBox="0 0 60 60"><ellipse cx="30" cy="32" rx="15" ry="20" fill="#fde4cf" stroke="#5c3d2e" stroke-width="3"/></svg>' }
   ],
   pantry: [
-    {
-      id: 'zucchero', label: 'Zucchero', emoji: '🍬',
-      svg: '<svg viewBox="0 0 60 60"><rect x="16" y="18" width="28" height="32" rx="6" fill="#ffe5ec" stroke="#5c3d2e" stroke-width="3"/><rect x="20" y="11" width="20" height="7" rx="2" fill="#ff9ebb" stroke="#5c3d2e" stroke-width="3"/></svg>'
-    },
-    {
-      id: 'latte', label: 'Latte', emoji: '🥛',
-      svg: '<svg viewBox="0 0 60 60"><path d="M22 10h16l4 12v30H18V22z" fill="#fff" stroke="#5c3d2e" stroke-width="3"/><rect x="18" y="31" width="24" height="10" fill="#bde0fe"/></svg>'
-    }
+    { id: 'zucchero', label: 'Zucchero', emoji: '🍬', svg: '<svg viewBox="0 0 60 60"><rect x="16" y="18" width="28" height="32" rx="6" fill="#ffe5ec" stroke="#5c3d2e" stroke-width="3"/><rect x="20" y="11" width="20" height="7" rx="2" fill="#ff9ebb" stroke="#5c3d2e" stroke-width="3"/></svg>' },
+    { id: 'latte', label: 'Latte', emoji: '🥛', svg: '<svg viewBox="0 0 60 60"><path d="M22 10h16l4 12v30H18V22z" fill="#fff" stroke="#5c3d2e" stroke-width="3"/><rect x="18" y="31" width="24" height="10" fill="#bde0fe"/></svg>' }
   ],
   magic: [
-    {
-      id: 'amore', label: 'Amore', emoji: '❤️', special: true,
-      svg: '<svg viewBox="0 0 60 60"><path d="M30 50S8 36 8 20a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 16-22 30-22 30z" fill="#ff758f" stroke="#5c3d2e" stroke-width="3"/></svg>'
-    },
-    {
-      id: 'pazienza', label: 'Pazienza', emoji: '🕊️', special: true,
-      svg: '<svg viewBox="0 0 60 60"><circle cx="30" cy="31" r="18" fill="#d8f3dc" stroke="#5c3d2e" stroke-width="3"/><text x="30" y="37" font-size="16" text-anchor="middle">🕊️</text></svg>'
-    },
-    {
-      id: 'felicita', label: 'Felicità', emoji: '🌟', special: true,
-      svg: '<svg viewBox="0 0 60 60"><polygon points="30,6 37,22 54,24 41,36 45,53 30,44 15,53 19,36 6,24 23,22" fill="#ffd166" stroke="#5c3d2e" stroke-width="3"/></svg>'
-    }
+    { id: 'amore', label: 'Amore', emoji: '❤️', special: true, svg: '<svg viewBox="0 0 60 60"><path d="M30 50S8 36 8 20a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 16-22 30-22 30z" fill="#ff758f" stroke="#5c3d2e" stroke-width="3"/></svg>' },
+    { id: 'pazienza', label: 'Pazienza', emoji: '🕊️', special: true, svg: '<svg viewBox="0 0 60 60"><circle cx="30" cy="31" r="18" fill="#d8f3dc" stroke="#5c3d2e" stroke-width="3"/><text x="30" y="37" font-size="16" text-anchor="middle">🕊️</text></svg>' },
+    { id: 'felicita', label: 'Felicità', emoji: '🌟', special: true, svg: '<svg viewBox="0 0 60 60"><polygon points="30,6 37,22 54,24 41,36 45,53 30,44 15,53 19,36 6,24 23,22" fill="#ffd166" stroke="#5c3d2e" stroke-width="3"/></svg>' }
   ]
 };
 
@@ -79,15 +126,8 @@ const potatoHelper = document.getElementById('potato-helper');
 const potatoBubble = document.getElementById('potato-bubble');
 const finalOverlay = document.getElementById('final-overlay');
 
-// Stato: weigh | eggs | add | mix | pour | bake | baking | decorate | done
-let step = 'weigh';
-let flourGrams = 0;
-let eggsBroken = 0;
-let addedOthers = 0;
-let mixProgress = 0;
-let selectedDeco = '🍓';
-let decoCount = 0;
-let potatoTimer;
+let step = 'weigh', flourGrams = 0, eggsBroken = 0, addedOthers = 0;
+let mixProgress = 0, selectedDeco = '🍓', decoCount = 0, potatoTimer;
 
 function spawnParticles(x, y, emoji, count = 6) {
   for (let i = 0; i < count; i++) {
@@ -106,21 +146,20 @@ function bounceBowl() {
   setTimeout(() => bowlZone.classList.remove('bounce'), 200);
 }
 
-// La Patatina entra sul bancone, salta e lancia un ingrediente dentro al bersaglio!
 function potatoToss(text, emoji, targetEl = bowlZone) {
   potatoBubble.textContent = text;
   potatoHelper.classList.add('show');
 
   setTimeout(() => {
     potatoHelper.classList.add('toss');
-    playTone(540, 'triangle', 0.15);
+    SFX.toss();
 
     const pRect = potatoHelper.getBoundingClientRect();
     const tRect = targetEl.getBoundingClientRect();
     const startX = pRect.left + pRect.width * 0.15;
     const startY = pRect.top + pRect.height * 0.45;
     const endX = tRect.left + tRect.width / 2;
-    const endY = tRect.top + tRect.height * 0.35;
+    const endY = tRect.top + tRect.height * 0.3;
 
     const flyer = document.createElement('div');
     flyer.className = 'flying-item';
@@ -138,7 +177,7 @@ function potatoToss(text, emoji, targetEl = bowlZone) {
     anim.onfinish = () => {
       flyer.remove();
       if (targetEl === bowlZone) bounceBowl();
-      playTone(360, 'sine', 0.14);
+      SFX.pop(1.1);
       spawnParticles(endX, endY, emoji, 8);
     };
 
@@ -172,12 +211,8 @@ function renderShelves() {
       let dragging = false;
       el.addEventListener('pointerdown', (e) => {
         if (el.classList.contains('used')) return;
-        if (step === 'weigh' && item.id !== 'farina') {
-          playTone(220, 'sawtooth', 0.1);
-          return;
-        }
-        if (step === 'eggs' && item.id !== 'uova') {
-          playTone(220, 'sawtooth', 0.1);
+        if ((step === 'weigh' && item.id !== 'farina') || (step === 'eggs' && item.id !== 'uova')) {
+          SFX.nope();
           return;
         }
         if (step === 'add' && (item.id === 'farina' || item.id === 'uova')) return;
@@ -186,7 +221,7 @@ function renderShelves() {
         dragging = true;
         el.setPointerCapture(e.pointerId);
         el.classList.add('dragging');
-        playTone(440, 'sine', 0.06);
+        SFX.pick();
         move(e);
       });
 
@@ -210,7 +245,7 @@ function renderShelves() {
           lcd.textContent = `${flourGrams} g / 250 g`;
           scaleEl.classList.add('hit');
           setTimeout(() => scaleEl.classList.remove('hit'), 180);
-          playTone(480 + flourGrams, 'sine', 0.12);
+          SFX.pop(flourGrams >= 250 ? 1.25 : 0.95);
           spawnParticles(e.clientX, e.clientY, '🌾', 7);
 
           if (flourGrams >= 250) {
@@ -220,35 +255,34 @@ function renderShelves() {
             instruction.textContent = 'Step 2: Trascina le Uova nella ciotola per romperle (2 volte)!';
             setActiveProp(bowlZone);
             batter.style.opacity = 0.3;
-            setTimeout(() => potatoToss('Occhio ai gusci!', '🥚'), 250);
+            SFX.chime();
+            setTimeout(() => potatoToss('Occhio ai gusci!', '🥚'), 300);
           }
         } else if (step === 'eggs' && item.id === 'uova') {
           eggsBroken++;
           bounceBowl();
-          playTone(600, 'triangle', 0.12);
+          SFX.crack();
           spawnParticles(e.clientX, e.clientY, '🥚', 7);
-          batter.style.opacity = eggsBroken === 1 ? 0.45 : 0.6;
+          batter.style.opacity = eggsBroken === 1 ? 0.48 : 0.65;
 
           if (eggsBroken >= 2) {
             markUsed('uova');
             step = 'add';
             stepBadge.textContent = 'Step 3/7';
             instruction.textContent = 'Step 3: Metti zucchero, latte e gli ingredienti magici!';
-            setTimeout(() => potatoToss('Pazienza extra!', '🕊️'), 250);
+            SFX.chime();
+            setTimeout(() => potatoToss('Pazienza extra!', '🕊️'), 300);
           }
         } else if (step === 'add') {
           markUsed(item.id);
           addedOthers++;
           bounceBowl();
-          playTone(587, 'sine', 0.12);
+          SFX.pop(0.9 + addedOthers * 0.08);
           spawnParticles(e.clientX, e.clientY, item.emoji, 8);
-          batter.style.opacity = Math.min(1, 0.6 + addedOthers * 0.08);
+          batter.style.opacity = Math.min(1, 0.65 + addedOthers * 0.07);
 
-          if (addedOthers === 2) {
-            setTimeout(() => potatoToss('Un po\' di coccole!', '🤗'), 250);
-          } else if (addedOthers === 4) {
-            setTimeout(() => potatoToss('Un bacio segreto!', '💋'), 250);
-          }
+          if (addedOthers === 2) setTimeout(() => potatoToss('Un po\' di coccole!', '🤗'), 260);
+          else if (addedOthers === 4) setTimeout(() => potatoToss('Un bacio segreto!', '💋'), 260);
 
           if (addedOthers >= 5) {
             step = 'mix';
@@ -256,6 +290,7 @@ function renderShelves() {
             instruction.textContent = 'Step 4: Muovi il dito o il mouse nella ciotola per mescolare!';
             mixBarWrap.style.display = 'block';
             whisk.style.display = 'block';
+            SFX.chime();
           }
         }
       });
@@ -277,13 +312,11 @@ bowlZone.addEventListener('pointermove', (e) => {
   mixProgress = Math.min(100, mixProgress + 2.2);
   mixBar.style.width = mixProgress + '%';
   batter.style.background = mixProgress > 55
-    ? 'radial-gradient(circle at 40% 35%, #ffe5ec, #ff9ebb)'
-    : 'radial-gradient(circle at 40% 35%, #fff9e6, #ffd6b5)';
+    ? 'radial-gradient(circle at 38% 35%, #ffe9ef, #ffb8cb)'
+    : 'radial-gradient(circle at 38% 35%, #fff9e6, #f7d9b5)';
+  SFX.swirl();
 
-  if (Math.random() < 0.22) {
-    spawnParticles(e.clientX, e.clientY, '✨', 2);
-    playTone(320 + mixProgress * 4, 'triangle', 0.05);
-  }
+  if (Math.random() < 0.2) spawnParticles(e.clientX, e.clientY, '✨', 2);
 
   if (mixProgress >= 100) {
     whisk.classList.remove('stirring');
@@ -293,15 +326,16 @@ bowlZone.addEventListener('pointermove', (e) => {
     stepBadge.textContent = 'Step 5/7';
     instruction.textContent = 'Step 5: Tocca la tortiera a cuore per versare l\'impasto!';
     setActiveProp(panZone);
+    SFX.chime();
   }
 });
 bowlZone.addEventListener('pointerup', () => whisk.classList.remove('stirring'));
 
-// Step 5 (versa) e Step 7 (decora)
+// Step 5 & 7
 panZone.addEventListener('click', (e) => {
   if (step === 'pour') {
     panFill.style.opacity = 1;
-    playTone(460, 'sine', 0.22);
+    SFX.pop(0.85);
     spawnParticles(e.clientX, e.clientY, '💖', 9);
     step = 'bake';
     stepBadge.textContent = 'Step 6/7';
@@ -311,8 +345,7 @@ panZone.addEventListener('click', (e) => {
   } else if (step === 'decorate') {
     if (e.target.closest('.deco-toolbar') || e.target.closest('#finish-btn')) return;
     const rect = decoLayer.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
     if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
 
     const d = document.createElement('div');
@@ -322,31 +355,29 @@ panZone.addEventListener('click', (e) => {
     d.style.top = y + 'px';
     decoLayer.appendChild(d);
     decoCount++;
-    playTone(640 + decoCount * 24, 'sine', 0.09);
+    SFX.pop(1 + Math.min(decoCount * 0.05, 0.4));
 
-    if (decoCount >= 3) {
-      finishBtn.style.display = 'inline-block';
-    }
+    if (decoCount >= 3) finishBtn.style.display = 'inline-block';
   }
 });
 
-// Step 6: Forno incassato
+// Step 6: Forno
 ovenHotspot.addEventListener('click', () => {
   if (step !== 'bake') return;
   step = 'baking';
   ovenHotspot.classList.add('baking');
   let sec = 3;
   ovenLabel.textContent = `Cottura: ${sec}s...`;
-  playTone(400, 'sine', 0.14);
+  SFX.pop(0.9);
 
   const timer = setInterval(() => {
     sec--;
     if (sec > 0) {
       ovenLabel.textContent = `Cottura: ${sec}s...`;
-      playTone(460 + (3 - sec) * 80, 'sine', 0.1);
+      SFX.pop(1 + (3 - sec) * 0.12);
     } else {
       clearInterval(timer);
-      playTone(880, 'sine', 0.35);
+      SFX.ding();
       ovenHotspot.classList.remove('active', 'baking');
       ovenLabel.innerHTML = '🔥 Tocca per<br>infornare!';
       step = 'decorate';
@@ -364,6 +395,7 @@ document.querySelectorAll('.deco-btn').forEach(btn => {
     document.querySelectorAll('.deco-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     selectedDeco = btn.dataset.deco;
+    SFX.pick();
   });
 });
 
@@ -371,12 +403,10 @@ finishBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   step = 'done';
   finalOverlay.classList.add('active');
-  playTone(784, 'sine', 0.25);
+  SFX.chime();
   spawnParticles(window.innerWidth / 2, window.innerHeight / 2, '❤️', 16);
 });
 
-document.getElementById('restart-btn').addEventListener('click', () => {
-  location.reload();
-});
+document.getElementById('restart-btn').addEventListener('click', () => location.reload());
 
 renderShelves();

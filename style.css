@@ -128,7 +128,7 @@ html, body {
 /* Oggetti appoggiati sul bancone in legno (modifica 'bottom' di 1-2% se serve) */
 .counter-prop {
   position: absolute;
-  bottom: 33.5%;
+  bottom: 37.2%;
   left: 50%;
   transform: translateX(-50%);
   z-index: 25;
@@ -332,7 +332,7 @@ html, body {
 /* Patatina aiutante sul bancone */
 #potato-helper {
   position: absolute;
-  bottom: 33.5%;
+  bottom: 37.2%;
   right: -18%;
   width: 11.5%;
   min-width: 82px;

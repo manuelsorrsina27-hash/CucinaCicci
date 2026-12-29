@@ -4,165 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>La Cucina della Patatina &amp; del Cuore</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
-
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    html, body {
-      margin: 0; padding: 0;
-      width: 100%; height: 100%;
-      overflow: hidden;
-      font-family: 'Fredoka', sans-serif;
-      color: #5c3d2e;
-      background-color: #f7e6d7;
-    }
-
-    /* Contenitore a proporzioni fisse 16:9 centrato (stile gioco) */
-    .game-wrapper {
-      position: relative;
-      width: 100%; height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .game-container {
-      position: relative;
-      width: 100%;
-      max-width: 1200px;
-      aspect-ratio: 16 / 9;
-      background-image: url('cucina_bg.jpg');
-      background-size: cover;
-      background-position: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-      overflow: hidden;
-    }
-    @media (max-aspect-ratio: 16/9) {
-      .game-container { width: 100%; height: auto; }
-    }
-    @media (min-aspect-ratio: 16/9) {
-      .game-container { height: 100%; width: auto; }
-    }
-
-    /* UI Header */
-    .ui-header {
-      position: absolute; top: 12px; left: 16px; right: 16px;
-      display: flex; justify-content: space-between; align-items: center;
-      z-index: 50;
-    }
-    .title-box {
-      background: rgba(255, 255, 255, 0.92);
-      border: 3px solid #ff9ebb;
-      border-radius: 18px;
-      padding: 6px 14px;
-      font-weight: 700;
-      font-size: 1rem;
-      color: #d65a6e;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.08);
-    }
-    .step-badge {
-      background: #ff758f;
-      color: #fff;
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      border: 2px solid #fff;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    }
-
-    /* Fumetto istruzioni al centro */
-    .instruction-bubble {
-      position: absolute; top: 68px; left: 50%; transform: translateX(-50%);
-      background: #ffffff; border: 3px solid #d65a6e; border-radius: 20px;
-      padding: 8px 18px; font-weight: 700; font-size: 0.92rem; text-align: center;
-      box-shadow: 0 5px 0 rgba(214,90,110,0.15); z-index: 45;
-    }
-
-    /* Mensole interattive posizionate sopra quelle disegnate sullo sfondo */
-    .shelves-layer {
-      position: absolute;
-      top: 21%; left: 36%; width: 59%; height: 15%;
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 15px; z-index: 20;
-    }
-    .shelf-slot {
-      display: flex; align-items: flex-end; justify-content: center;
-      gap: 10px; height: 100%; padding-bottom: 2px;
-    }
-
-    /* Elemento ingrediente */
-    .item {
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      padding: 4px 6px; background: #fff; border: 2.5px solid #f4cbb2; border-radius: 12px;
-      font-size: 0.68rem; font-weight: 700; cursor: grab;
-      box-shadow: 0 3px 0 #b07d4f; touch-action: none; transition: transform 0.15s;
-    }
-    .item.special { border-color: #ff758f; background: #fff3f6; box-shadow: 0 3px 0 #d97a92; }
-    .item svg { width: 32px; height: 32px; }
-    .item.dragging {
-      position: fixed; z-index: 999; pointer-events: none;
-      transform: scale(1.15); box-shadow: 0 12px 20px rgba(0,0,0,0.22);
-    }
-
-    /* Bilancia poggiata sul bancone in posizione naturale */
-    .scale-wrapper {
-      position: absolute;
-      bottom: 12%; left: 42%; width: 210px;
-      z-index: 25;
-      filter: drop-shadow(0 6px 10px rgba(92,61,46,0.25));
-    }
-    .scale {
-      display: flex; flex-direction: column; align-items: center;
-    }
-    .scale-plate {
-      width: 146px; height: 14px;
-      background: linear-gradient(180deg, #f1f5f9, #cbd5e1);
-      border: 3px solid #5c3d2e; border-radius: 999px; transition: transform 0.15s;
-    }
-    .scale.hit .scale-plate { transform: translateY(4px); }
-    .scale-neck { width: 28px; height: 10px; background: #94a3b8; border-left: 3px solid #5c3d2e; border-right: 3px solid #5c3d2e; }
-    .scale-body {
-      width: 200px; background: #fff; border: 4px solid #5c3d2e;
-      border-radius: 20px 20px 10px 10px; padding: 8px 12px; text-align: center;
-    }
-    .scale-lcd {
-      background: #f4fbf7; border: 2px solid #99c2a2; border-radius: 8px;
-      padding: 4px 6px; font-size: 1.2rem; font-weight: 700; color: #2f6f4e;
-    }
-    .scale-sub { margin-top: 3px; font-size: 0.7rem; color: #7c5846; font-weight: 600; }
-    .scale-feet { width: 170px; display: flex; justify-content: space-between; padding: 0 10px; }
-    .scale-feet span { width: 28px; height: 7px; background: #5c3d2e; border-radius: 0 0 6px 6px; }
-
-    /* Particelle */
-    .particle {
-      position: fixed; pointer-events: none; z-index: 999; font-size: 1.4rem;
-      animation: floatUp 0.85s ease-out forwards;
-    }
-    @keyframes floatUp { 0% { transform: translateY(0) scale(0.8); opacity: 1; } 100% { transform: translateY(-75px) scale(1.4); opacity: 0; } }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <div class="game-wrapper">
     <div class="game-container">
-      <!-- Header UI -->
       <div class="ui-header">
         <div class="title-box">🥔 La Cucina del Cuore</div>
+        <div class="instruction-bubble" id="instruction">Trascina la Farina 00 sulla bilancia fino a 250g!</div>
         <div class="step-badge" id="step-badge">Step 1/7</div>
       </div>
 
-      <!-- Istruzioni -->
-      <div class="instruction-bubble" id="instruction">Trascina la Farina 00 sulla bilancia fino a 250g!</div>
+      <!-- Mensole allineate allo sfondo -->
+      <div class="shelf-slot" id="shelf-base"></div>
+      <div class="shelf-slot" id="shelf-pantry"></div>
+      <div class="shelf-slot" id="shelf-magic"></div>
 
-      <!-- Mensole degli ingredienti (sovrapposte esattamente alle mensole dello sfondo) -->
-      <div class="shelves-layer">
-        <div class="shelf-slot" id="shelf-base"></div>
-        <div class="shelf-slot" id="shelf-pantry"></div>
-        <div class="shelf-slot" id="shelf-magic"></div>
-      </div>
-
-      <!-- Bilancia sul piano di lavoro -->
+      <!-- Bilancia appoggiata sul bancone -->
       <div class="scale-wrapper">
         <div class="scale" id="scale">
           <div class="scale-plate"></div>
@@ -177,69 +35,6 @@
     </div>
   </div>
 
-  <script>
-    const shelves = {
-      base: [
-        { id: 'farina', label: 'Farina 00', grams: 125, svg: '<svg viewBox="0 0 60 60"><path d="M16 14h28l4 38H12z" fill="#fff5e4" stroke="#5c3d2e" stroke-width="3"/><text x="30" y="39" font-size="13" font-weight="700" text-anchor="middle" fill="#9c6644">00</text></svg>' },
-        { id: 'uova', label: 'Uova', grams: 0, svg: '<svg viewBox="0 0 60 60"><ellipse cx="30" cy="32" rx="15" ry="20" fill="#fde4cf" stroke="#5c3d2e" stroke-width="3"/></svg>' }
-      ],
-      pantry: [
-        { id: 'zucchero', label: 'Zucchero', grams: 0, svg: '<svg viewBox="0 0 60 60"><rect x="16" y="18" width="28" height="32" rx="6" fill="#ffe5ec" stroke="#5c3d2e" stroke-width="3"/><rect x="20" y="11" width="20" height="7" rx="2" fill="#ff9ebb" stroke="#5c3d2e" stroke-width="3"/></svg>' },
-        { id: 'latte', label: 'Latte fresco', grams: 0, svg: '<svg viewBox="0 0 60 60"><path d="M22 10h16l4 12v30H18V22z" fill="#fff" stroke="#5c3d2e" stroke-width="3"/><rect x="18" y="31" width="24" height="10" fill="#bde0fe"/></svg>' }
-      ],
-      magic: [
-        { id: 'amore', label: 'Amore', special: true, grams: 0, svg: '<svg viewBox="0 0 60 60"><path d="M30 50S8 36 8 20a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 16-22 30-22 30z" fill="#ff758f" stroke="#5c3d2e" stroke-width="3"/></svg>' },
-        { id: 'pazienza', label: 'Pazienza', special: true, grams: 0, svg: '<svg viewBox="0 0 60 60"><circle cx="30" cy="31" r="18" fill="#d8f3dc" stroke="#5c3d2e" stroke-width="3"/><text x="30" y="37" font-size="16" text-anchor="middle">🕊️</text></svg>' },
-        { id: 'felicita', label: 'Felicità', special: true, grams: 0, svg: '<svg viewBox="0 0 60 60"><polygon points="30,6 37,22 54,24 41,36 45,53 30,44 15,53 19,36 6,24 23,22" fill="#ffd166" stroke="#5c3d2e" stroke-width="3"/></svg>' }
-      ]
-    };
-
-    const scale = document.getElementById('scale');
-    const lcd = document.getElementById('lcd');
-    let totalGrams = 0;
-
-    function spawnParticles(x, y, emoji) {
-      for (let i = 0; i < 6; i++) {
-        const p = document.createElement('div');
-        p.className = 'particle'; p.textContent = emoji;
-        p.style.left = (x + (Math.random() * 50 - 25)) + 'px';
-        p.style.top = (y + (Math.random() * 20 - 10)) + 'px';
-        document.body.appendChild(p);
-        setTimeout(() => p.remove(), 850);
-      }
-    }
-
-    Object.entries(shelves).forEach(([key, list]) => {
-      const container = document.getElementById('shelf-' + key);
-      list.forEach(item => {
-        const el = document.createElement('div');
-        el.className = 'item' + (item.special ? ' special' : '');
-        el.innerHTML = `${item.svg}<span>${item.label}</span>`;
-
-        let dragging = false;
-        el.addEventListener('pointerdown', (e) => {
-          dragging = true; el.setPointerCapture(e.pointerId); el.classList.add('dragging'); move(e);
-        });
-        el.addEventListener('pointermove', (e) => { if (dragging) move(e); });
-        el.addEventListener('pointerup', (e) => {
-          if (!dragging) return;
-          dragging = false; el.classList.remove('dragging'); el.style.left = ''; el.style.top = '';
-          const r = scale.getBoundingClientRect();
-          if (e.clientX >= r.left - 25 && e.clientX <= r.right + 25 && e.clientY >= r.top - 35 && e.clientY <= r.bottom + 20) {
-            totalGrams += item.grams || 10;
-            lcd.textContent = `${totalGrams} g`;
-            scale.classList.add('hit');
-            spawnParticles(e.clientX, e.clientY, item.id === 'farina' ? '🌾' : '✨');
-            setTimeout(() => scale.classList.remove('hit'), 180);
-          }
-        });
-        function move(e) {
-          el.style.left = (e.clientX - el.offsetWidth / 2) + 'px';
-          el.style.top = (e.clientY - el.offsetHeight / 2) + 'px';
-        }
-        container.appendChild(el);
-      });
-    });
-  </script>
+  <script src="game.js"></script>
 </body>
 </html>

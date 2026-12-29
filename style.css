@@ -1,0 +1,202 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+
+* { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Fredoka', sans-serif;
+  color: #5c3d2e;
+  background-color: #f7e6d7;
+}
+
+.game-wrapper {
+  position: relative;
+  width: 100%; height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Scena bloccata 16:9 così le percentuali restano sempre uguali su ogni schermo */
+.game-container {
+  position: relative;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: url('cucina_bg.jpg') center / 100% 100% no-repeat;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+
+/* Barra in alto compatta (fuori dalle mensole) */
+.ui-header {
+  position: absolute;
+  top: 2%; left: 2%; right: 2%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 50;
+}
+.title-box {
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid #ff9ebb;
+  border-radius: 14px;
+  padding: 4px 12px;
+  font-weight: 700;
+  font-size: clamp(0.72rem, 1.3vw, 0.98rem);
+  color: #d65a6e;
+  white-space: nowrap;
+}
+.instruction-bubble {
+  background: rgba(255, 255, 255, 0.96);
+  border: 2.5px solid #d65a6e;
+  border-radius: 16px;
+  padding: 4px 14px;
+  font-weight: 700;
+  font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+  text-align: center;
+  box-shadow: 0 3px 0 rgba(214, 90, 110, 0.18);
+}
+.step-badge {
+  background: #ff758f;
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: clamp(0.68rem, 1.1vw, 0.84rem);
+  border: 2px solid #fff;
+  white-space: nowrap;
+}
+
+/* Le 3 mensole basse (allineate ESATTAMENTE al legno in cucina_bg.jpg) */
+.shelf-slot {
+  position: absolute;
+  bottom: 70.2%; /* appoggia i piedini degli ingredienti sul bordo superiore del ripiano inferiore */
+  height: 12%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4%;
+  z-index: 20;
+}
+#shelf-base   { left: 41.2%; width: 16.5%; }
+#shelf-pantry { left: 60.5%; width: 16.5%; }
+#shelf-magic  { left: 79.8%; width: 16.5%; }
+
+/* Ingredienti */
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1px;
+  padding: 3px 5px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid #e6c1a8;
+  border-radius: 10px;
+  font-size: clamp(0.5rem, 0.85vw, 0.68rem);
+  font-weight: 700;
+  line-height: 1;
+  cursor: grab;
+  box-shadow: 0 2px 0 rgba(92, 61, 46, 0.25);
+  touch-action: none;
+  transition: transform 0.15s;
+}
+.item:hover { transform: translateY(-2px); }
+.item.special {
+  border-color: #ff758f;
+  background: #fff3f6;
+}
+.item svg {
+  width: clamp(20px, 2.7vw, 34px);
+  height: clamp(20px, 2.7vw, 34px);
+}
+.item.dragging {
+  position: fixed;
+  z-index: 999;
+  pointer-events: none;
+  transform: scale(1.18);
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.24);
+}
+
+/* Bilancia appoggiata SUL piano in legno del bancone */
+.scale-wrapper {
+  position: absolute;
+  bottom: 37.2%; /* appoggia i piedini sul piano di legno */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 17.5%;
+  min-width: 130px;
+  z-index: 25;
+  filter: drop-shadow(0 5px 5px rgba(92, 61, 46, 0.28));
+}
+.scale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.scale-plate {
+  width: 72%;
+  height: 10px;
+  background: linear-gradient(180deg, #f1f5f9, #cbd5e1);
+  border: 2.5px solid #5c3d2e;
+  border-radius: 999px;
+  transition: transform 0.15s;
+}
+.scale.hit .scale-plate { transform: translateY(3px); }
+.scale-neck {
+  width: 14%;
+  height: 7px;
+  background: #94a3b8;
+  border-left: 2.5px solid #5c3d2e;
+  border-right: 2.5px solid #5c3d2e;
+}
+.scale-body {
+  width: 96%;
+  background: #fff;
+  border: 3px solid #5c3d2e;
+  border-radius: 16px 16px 8px 8px;
+  padding: 6px 8px;
+  text-align: center;
+}
+.scale-lcd {
+  background: #f4fbf7;
+  border: 2px solid #99c2a2;
+  border-radius: 7px;
+  padding: 2px 4px;
+  font-size: clamp(0.85rem, 1.45vw, 1.15rem);
+  font-weight: 700;
+  color: #2f6f4e;
+}
+.scale-sub {
+  margin-top: 2px;
+  font-size: clamp(0.5rem, 0.8vw, 0.66rem);
+  color: #7c5846;
+  font-weight: 600;
+}
+.scale-feet {
+  width: 82%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 6%;
+}
+.scale-feet span {
+  width: 16%;
+  height: 5px;
+  background: #5c3d2e;
+  border-radius: 0 0 4px 4px;
+}
+
+/* Particelle */
+.particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 999;
+  font-size: 1.35rem;
+  animation: floatUp 0.85s ease-out forwards;
+}
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(0.8); opacity: 1; }
+  100% { transform: translateY(-70px) scale(1.4); opacity: 0; }
+}

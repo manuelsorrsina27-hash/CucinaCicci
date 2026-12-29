@@ -15,7 +15,7 @@
         <div class="start-card">
           <div style="font-size:2.6rem;">🎂🥔💖</div>
           <h1>La Cucina del Cuore</h1>
-          <p>Prepara una torta a cuore passo dopo passo con l'aiuto (e gli scherzetti) della tua Patatina!</p>
+          <p>Prepara una torta a cuore con ripieno al cioccolato insieme alla tua Patatina!</p>
           <button id="play-btn">Gioca ▶</button>
         </div>
       </div>
@@ -24,7 +24,7 @@
         <div class="title-box">🥔 La Cucina del Cuore</div>
         <div class="instruction-bubble" id="instruction">Step 1: Trascina la Farina 00 sulla bilancia fino a 250g!</div>
         <div class="header-right">
-          <div class="step-badge" id="step-badge">Step 1/7</div>
+          <div class="step-badge" id="step-badge">Step 1/9</div>
           <button id="sound-btn" title="Audio">🔊</button>
         </div>
       </div>
@@ -48,7 +48,7 @@
 
       <!-- Step 2, 3, 4: Ciotola semplice e compatta -->
       <div class="counter-prop" id="bowl-zone">
-        <div id="mix-bar-wrap"><div id="mix-bar"></div></div>
+        <div class="progress-wrap" id="mix-bar-wrap"><div class="progress-fill" id="mix-bar"></div></div>
         <div id="whisk">🥄</div>
         <div id="batter"></div>
         <svg class="bowl-svg" viewBox="0 0 220 118">
@@ -59,24 +59,58 @@
         </svg>
       </div>
 
-      <!-- Step 5 & 7: Tortiera / Torta a cuore glassabile in stile cartoon -->
+      <!-- Step 7: Tritatutto cioccolato + latte -->
+      <div class="counter-prop" id="chopper-zone">
+        <div class="progress-wrap" id="chop-bar-wrap" style="display:block;"><div class="progress-fill" id="chop-bar"></div></div>
+        <svg class="chopper-svg" viewBox="0 0 180 155">
+          <!-- Tappo -->
+          <rect x="52" y="14" width="76" height="18" rx="8" fill="#ff9ebb" stroke="#5c3d2e" stroke-width="4"/>
+          <rect x="74" y="4" width="32" height="12" rx="6" fill="#ffd166" stroke="#5c3d2e" stroke-width="4"/>
+          <!-- Bicchiere trasparente -->
+          <path d="M38 32 L142 32 L134 108 L46 108 Z" fill="rgba(255,255,255,0.86)" stroke="#5c3d2e" stroke-width="4" stroke-linejoin="round"/>
+          <!-- Crema che sale tritando -->
+          <rect id="choco-milk-mix" x="45" y="76" width="90" height="30" rx="6" fill="#f7ede2" stroke="none"/>
+          <!-- Quadretti cioccolato -->
+          <g id="choco-chunks">
+            <rect x="56" y="54" width="22" height="18" rx="3" fill="#6b3e26" stroke="#422414" stroke-width="2.5"/>
+            <rect x="84" y="48" width="22" height="18" rx="3" fill="#7c4a2f" stroke="#422414" stroke-width="2.5"/>
+            <rect x="102" y="64" width="20" height="16" rx="3" fill="#5c3317" stroke="#422414" stroke-width="2.5"/>
+          </g>
+          <!-- Lame -->
+          <g id="chop-blade" style="transform-origin:90px 92px;">
+            <line x1="60" y1="92" x2="120" y2="92" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="90" cy="92" r="5" fill="#5c3d2e"/>
+          </g>
+          <!-- Base motore -->
+          <rect x="34" y="108" width="112" height="38" rx="14" fill="#fff5ee" stroke="#5c3d2e" stroke-width="4"/>
+          <circle cx="90" cy="127" r="9" fill="#ff758f" stroke="#5c3d2e" stroke-width="3"/>
+        </svg>
+        <div class="chopper-hint" id="chop-hint">Tocca per tritare! 🍫🥛</div>
+      </div>
+
+      <!-- Step 5, 8 & 9: Tortiera / Torta a cuore -->
       <div class="counter-prop" id="pan-zone">
         <div class="pan-inner">
           <svg id="heart-pan-svg" viewBox="0 0 220 175">
-            <!-- Lato 3D della tortiera / torta -->
             <path id="cake-side" d="M22 68 C22 118, 110 162, 110 162 C110 162, 198 118, 198 68 L198 84 C198 134, 110 170, 110 170 C110 170, 22 134, 22 84 Z" fill="#d9c6b8" stroke="#5c3d2e" stroke-width="4" stroke-linejoin="round"/>
-            <!-- Bordo superiore tortiera -->
             <path id="pan-rim" d="M110 156 C110 156 18 104 18 58 C18 29 42 14 68 14 C86 14 100 26 110 40 C120 26 134 14 152 14 C178 14 202 29 202 58 C202 104 110 156 110 156 Z" fill="#efe3d5" stroke="#5c3d2e" stroke-width="4.5"/>
-            <!-- Interno crudo / pan di spagna cotto -->
             <path id="cake-batter" d="M110 148 C110 148 28 100 28 58 C28 36 47 22 68 22 C84 22 99 34 110 46 C121 34 136 22 152 22 C173 22 192 36 192 58 C192 100 110 148 110 148 Z" fill="#f7dec0" stroke="#c99f77" stroke-width="2" opacity="0"/>
-            <!-- Strato glassa colata morbida -->
+            <!-- Glassa opzionale sopra al ripieno -->
             <path id="cake-glaze" d="M110 132 C102 136 92 126 84 121 C74 115 62 114 54 104 C44 91 31 82 29 61 C28 37 47 22 68 22 C84 22 99 34 110 46 C121 34 136 22 152 22 C173 22 192 37 191 61 C189 82 176 91 166 104 C158 114 146 115 136 121 C128 126 118 136 110 132 Z" fill="#ff9ebb" stroke="#5c3d2e" stroke-width="3" opacity="0"/>
-            <!-- Riflesso glassa -->
             <path id="glaze-shine" d="M48 48 C52 38 64 33 74 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0"/>
           </svg>
+          <!-- Canvas mascherato a forma di cuore per spalmare ("colorare dentro") -->
+          <canvas id="filling-canvas" width="220" height="175"></canvas>
           <div id="deco-layer"></div>
         </div>
 
+        <!-- Controlli Step 8: Spalmata -->
+        <div id="spread-controls">
+          <div id="spread-bar-wrap"><div id="spread-bar"></div></div>
+          <button class="action-btn" id="done-spread-btn" style="display:none;">Ripieno pronto! ➡️</button>
+        </div>
+
+        <!-- Controlli Step 9: Glassa e decorazioni -->
         <div class="controls-stack" id="cake-controls">
           <div class="deco-toolbar">
             <span class="toolbar-label">Glassa:</span>
@@ -92,7 +126,7 @@
             <button class="deco-btn" data-deco="✨">✨ Zucchero</button>
             <button class="deco-btn" data-deco="🧁">🧁 Panna</button>
           </div>
-          <button id="finish-btn">Consegna la torta! ✨</button>
+          <button class="action-btn" id="finish-btn">Consegna la torta! ✨</button>
         </div>
       </div>
 
@@ -127,9 +161,7 @@
         <div class="final-card">
           <div style="font-size:2.6rem; margin-bottom:4px;">🎂💖🥔</div>
           <h2>La Torta a Cuore è pronta!</h2>
-          <p id="final-text">
-            Farina pesata, uova rotte, impasto mescolato, glassato e decorato alla perfezione!
-          </p>
+          <p id="final-text"></p>
           <button id="restart-btn">Cucina di nuovo</button>
         </div>
       </div>

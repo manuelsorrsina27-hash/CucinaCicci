@@ -40,6 +40,13 @@ const SFX = {
     const g = ctx.createGain(); g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
     src.connect(filter).connect(g).connect(ctx.destination); src.start(t);
   },
+  chop() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(85, t + 0.09);
+    g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.11);
+  },
   swirl() {
     const ctx = ensureAudio(); if (!ctx) return;
     const now = performance.now();
@@ -115,11 +122,20 @@ const batter = document.getElementById('batter');
 const whisk = document.getElementById('whisk');
 const mixBarWrap = document.getElementById('mix-bar-wrap');
 const mixBar = document.getElementById('mix-bar');
+const chopperZone = document.getElementById('chopper-zone');
+const chopBar = document.getElementById('chop-bar');
+const chocoMilkMix = document.getElementById('choco-milk-mix');
+const chocoChunks = document.getElementById('choco-chunks');
+const chopBlade = document.getElementById('chop-blade');
 const panZone = document.getElementById('pan-zone');
 const cakeSide = document.getElementById('cake-side');
 const cakeBatter = document.getElementById('cake-batter');
 const cakeGlaze = document.getElementById('cake-glaze');
 const glazeShine = document.getElementById('glaze-shine');
+const fillingCanvas = document.getElementById('filling-canvas');
+const spreadControls = document.getElementById('spread-controls');
+const spreadBar = document.getElementById('spread-bar');
+const doneSpreadBtn = document.getElementById('done-spread-btn');
 const decoLayer = document.getElementById('deco-layer');
 const cakeControls = document.getElementById('cake-controls');
 const finishBtn = document.getElementById('finish-btn');
@@ -130,10 +146,14 @@ const potatoBubble = document.getElementById('potato-bubble');
 const finalOverlay = document.getElementById('final-overlay');
 const finalText = document.getElementById('final-text');
 
+const fCtx = fillingCanvas.getContext('2d');
+const heartPath = new Path2D('M110 148 C110 148 28 100 28 58 C28 36 47 22 68 22 C84 22 99 34 110 46 C121 34 136 22 152 22 C173 22 192 36 192 58 C192 100 110 148 110 148 Z');
+const paintedCells = new Set();
+
 let started = false;
 let step = 'weigh', flourGrams = 0, eggsBroken = 0, requiredPantry = 0;
-let specialAdded = [], mixProgress = 0, selectedDeco = '🍓', decoCount = 0;
-let hasGlaze = false, bubbleTimer;
+let specialAdded = [], mixProgress = 0, chopProgress = 0, bladeAngle = 0;
+let selectedDeco = '🍓', decoCount = 0, hasGlaze = false, spreading = false, bubbleTimer;
 
 document.getElementById('play-btn').addEventListener('click', () => {
   started = true;
@@ -160,7 +180,6 @@ function bounceBowl() {
   setTimeout(() => bowlZone.classList.remove('bounce'), 200);
 }
 
-// Patatina sempre presente: passeggia e fa scherzetti
 function sayPotato(text, dur = 2400) {
   potatoBubble.textContent = text;
   potatoBubble.classList.add('visible');
@@ -169,13 +188,7 @@ function sayPotato(text, dur = 2400) {
 }
 
 const spots = [20, 27, 63, 71, 78];
-const jokes = [
-  'Posso assaggiare? 👀',
-  'Non ho rubato nulla!',
-  'Profumino ottimo! 🤤',
-  'Forzaaa chef!',
-  'Gnam gnam... cioè no!'
-];
+const jokes = ['Posso assaggiare? 👀', 'Non ho rubato nulla!', 'Profumino ottimo! 🤤', 'Forzaaa chef!', 'Gnam gnam... cioè no!'];
 
 function roamPotato() {
   if (!started) return;
@@ -246,7 +259,7 @@ function markUsed(id) {
 }
 
 function setActiveProp(propEl) {
-  [scaleZone, bowlZone, panZone].forEach(el => el.classList.remove('active'));
+  [scaleZone, bowlZone, chopperZone, panZone].forEach(el => el.classList.remove('active'));
   if (propEl) propEl.classList.add('active');
 }
 
@@ -301,7 +314,7 @@ function renderShelves() {
           if (flourGrams >= 250) {
             markUsed('farina');
             step = 'eggs';
-            stepBadge.textContent = 'Step 2/7';
+            stepBadge.textContent = 'Step 2/9';
             instruction.textContent = 'Step 2: Trascina le Uova nella ciotola (2 volte)!';
             setActiveProp(bowlZone);
             batter.style.opacity = 0.35;
@@ -318,8 +331,8 @@ function renderShelves() {
           if (eggsBroken >= 2) {
             markUsed('uova');
             step = 'add';
-            stepBadge.textContent = 'Step 3/7';
-            instruction.textContent = 'Step 3: Aggiungi Zucchero e Latte (quelli speciali sono opzionali!)';
+            stepBadge.textContent = 'Step 3/9';
+            instruction.textContent = 'Step 3: Aggiungi Zucchero e Latte (Amore, Pazienza e Felicità sono opzionali!)';
             SFX.chime();
             setTimeout(() => sayPotato('I magici sono bonus! ✨'), 300);
           }
@@ -336,10 +349,9 @@ function renderShelves() {
           }
           batter.style.opacity = Math.min(1, 0.68 + (requiredPantry + specialAdded.length) * 0.07);
 
-          // Bastano Zucchero e Latte (2 ingredienti obbligatori)
           if (requiredPantry >= 2) {
             step = 'mix';
-            stepBadge.textContent = 'Step 4/7';
+            stepBadge.textContent = 'Step 4/9';
             instruction.textContent = 'Step 4: Muovi il dito o il mouse nella ciotola per mescolare!';
             mixBarWrap.style.display = 'block';
             whisk.style.display = 'block';
@@ -368,7 +380,6 @@ bowlZone.addEventListener('pointermove', (e) => {
     ? 'radial-gradient(circle at 38% 35%, #fff0f4, #ffd1de)'
     : 'radial-gradient(circle at 38% 35%, #fff9e6, #f7d9b5)';
   SFX.swirl();
-
   if (Math.random() < 0.2) spawnParticles(e.clientX, e.clientY, '✨', 2);
 
   if (mixProgress >= 100) {
@@ -376,7 +387,7 @@ bowlZone.addEventListener('pointermove', (e) => {
     whisk.style.display = 'none';
     mixBarWrap.style.display = 'none';
     step = 'pour';
-    stepBadge.textContent = 'Step 5/7';
+    stepBadge.textContent = 'Step 5/9';
     instruction.textContent = 'Step 5: Tocca la tortiera a cuore per versare l\'impasto!';
     setActiveProp(panZone);
     SFX.chime();
@@ -384,19 +395,19 @@ bowlZone.addEventListener('pointermove', (e) => {
 });
 bowlZone.addEventListener('pointerup', () => whisk.classList.remove('stirring'));
 
-// Step 5 (versa) e Step 7 (decora)
+// Step 5 (versa) e Step 9 (decora)
 panZone.addEventListener('click', (e) => {
   if (step === 'pour') {
     cakeBatter.style.opacity = 1;
     SFX.pop(0.85);
     spawnParticles(e.clientX, e.clientY, '💖', 8);
     step = 'bake';
-    stepBadge.textContent = 'Step 6/7';
+    stepBadge.textContent = 'Step 6/9';
     instruction.textContent = 'Step 6: Tocca il forno illuminato a destra per infornare!';
     ovenHotspot.classList.add('active');
     potatoToss('Inforniamola!', '🔥', ovenHotspot);
   } else if (step === 'decorate') {
-    if (e.target.closest('#cake-controls')) return;
+    if (e.target.closest('#cake-controls') || e.target.closest('#spread-controls')) return;
     const rect = decoLayer.getBoundingClientRect();
     const x = e.clientX - rect.left, y = e.clientY - rect.top;
     if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
@@ -409,16 +420,15 @@ panZone.addEventListener('click', (e) => {
     decoLayer.appendChild(d);
     decoCount++;
     SFX.pop(1 + Math.min(decoCount * 0.05, 0.4));
-
-    if (decoCount >= 2 || hasGlaze) finishBtn.style.display = 'inline-block';
+    if (decoCount >= 1 || hasGlaze) finishBtn.style.display = 'inline-block';
   }
 });
 
-// Step 6: Forno — la teglia sparisce mentre cuoce!
+// Step 6: Forno -> poi Step 7 (Tritare cioccolato e latte)
 ovenHotspot.addEventListener('click', () => {
   if (step !== 'bake') return;
   step = 'baking';
-  setActiveProp(null); // NASCONDE la teglia sul bancone!
+  setActiveProp(null);
   ovenHotspot.classList.add('baking');
   let sec = 3;
   ovenLabel.textContent = `Cottura: ${sec}s...`;
@@ -435,21 +445,109 @@ ovenHotspot.addEventListener('click', () => {
       SFX.ding();
       ovenHotspot.classList.remove('active', 'baking');
       ovenLabel.innerHTML = '🔥 Tocca per<br>infornare!';
-      // La torta torna sul bancone bella dorata
       cakeBatter.setAttribute('fill', '#e3a869');
       cakeSide.setAttribute('fill', '#c98a4b');
-      setActiveProp(panZone);
-      step = 'decorate';
-      stepBadge.textContent = 'Step 7/7';
-      instruction.textContent = 'Step 7: Glassa e decora la tua torta a cuore!';
-      cakeControls.style.display = 'flex';
-      finishBtn.style.display = 'inline-block';
-      sayPotato('Che profumino! 😍');
+      step = 'chop';
+      stepBadge.textContent = 'Step 7/9';
+      instruction.textContent = 'Step 7: Tocca il tritatutto per tritare cioccolato e latte!';
+      setActiveProp(chopperZone);
+      sayPotato('Mmm, cioccolato! 🍫');
     }
   }, 1000);
 });
 
-// Controlli glassa
+// Step 7: Tritatutto cioccolato + latte
+chopperZone.addEventListener('click', (e) => {
+  if (step !== 'chop') return;
+  chopProgress = Math.min(100, chopProgress + 16.7);
+  chopBar.style.width = chopProgress + '%';
+  bladeAngle += 140;
+  chopBlade.style.transform = `rotate(${bladeAngle}deg)`;
+  chopperZone.classList.remove('shake');
+  void chopperZone.offsetWidth;
+  chopperZone.classList.add('shake');
+
+  const ratio = chopProgress / 100;
+  chocoChunks.style.opacity = Math.max(0, 1 - ratio * 1.15);
+  const r = Math.round(247 - ratio * 155);
+  const g = Math.round(237 - ratio * 179);
+  const b = Math.round(226 - ratio * 190);
+  chocoMilkMix.setAttribute('fill', `rgb(${r},${g},${b})`);
+  SFX.chop();
+  spawnParticles(e.clientX, e.clientY, '🍫', 3);
+
+  if (chopProgress >= 100) {
+    step = 'spread';
+    stepBadge.textContent = 'Step 8/9';
+    instruction.textContent = 'Step 8: Colora dentro il cuore per spalmare il ripieno al cioccolato!';
+    setActiveProp(panZone);
+    fillingCanvas.classList.add('active');
+    spreadControls.style.display = 'flex';
+    SFX.chime();
+    sayPotato('Spalma bene dentro! 🎨');
+  }
+});
+
+// Step 8: "Colora dentro" il cuore per spalmare il ripieno al cioccolato
+function paintAt(clientX, clientY) {
+  const rect = fillingCanvas.getBoundingClientRect();
+  const x = (clientX - rect.left) * (fillingCanvas.width / rect.width);
+  const y = (clientY - rect.top) * (fillingCanvas.height / rect.height);
+
+  fCtx.save();
+  fCtx.clip(heartPath);
+  fCtx.fillStyle = '#6b3e26';
+  fCtx.beginPath();
+  fCtx.arc(x, y, 16, 0, Math.PI * 2);
+  fCtx.fill();
+  fCtx.restore();
+
+  if (fCtx.isPointInPath(heartPath, x, y)) {
+    const gx = Math.floor(x / 12);
+    const gy = Math.floor(y / 12);
+    paintedCells.add(`${gx},${gy}`);
+    const pct = Math.min(100, Math.round((paintedCells.size / 62) * 100));
+    spreadBar.style.width = pct + '%';
+    SFX.swirl();
+    if (pct >= 45) doneSpreadBtn.style.display = 'inline-block';
+    if (pct >= 85 && step === 'spread') finishSpreading();
+  }
+}
+
+function finishSpreading() {
+  if (step !== 'spread') return;
+  // Riempie l'ultimo pezzettino in modo pulito
+  fCtx.save();
+  fCtx.clip(heartPath);
+  fCtx.fillStyle = '#6b3e26';
+  fCtx.fillRect(0, 0, fillingCanvas.width, fillingCanvas.height);
+  fCtx.restore();
+
+  fillingCanvas.classList.remove('active');
+  spreadControls.style.display = 'none';
+  step = 'decorate';
+  stepBadge.textContent = 'Step 9/9';
+  instruction.textContent = 'Step 9: Glassa e decora la tua torta a cuore!';
+  cakeControls.style.display = 'flex';
+  finishBtn.style.display = 'inline-block';
+  SFX.chime();
+  sayPotato('Ora glassa e decora! 😍');
+}
+
+fillingCanvas.addEventListener('pointerdown', (e) => {
+  if (step !== 'spread') return;
+  spreading = true;
+  fillingCanvas.setPointerCapture(e.pointerId);
+  paintAt(e.clientX, e.clientY);
+});
+fillingCanvas.addEventListener('pointermove', (e) => {
+  if (!spreading || step !== 'spread') return;
+  paintAt(e.clientX, e.clientY);
+});
+fillingCanvas.addEventListener('pointerup', () => { spreading = false; });
+doneSpreadBtn.addEventListener('click', (e) => { e.stopPropagation(); finishSpreading(); });
+
+// Step 9: Glassa e decorazioni
 document.querySelectorAll('.glaze-btn').forEach(btn => {
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -474,7 +572,6 @@ document.getElementById('clear-glaze-btn').addEventListener('click', (e) => {
   SFX.pick();
 });
 
-// Controlli decorazioni
 document.querySelectorAll('.deco-btn[data-deco]').forEach(btn => {
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -491,7 +588,7 @@ finishBtn.addEventListener('click', (e) => {
   const extraMsg = specialAdded.length > 0
     ? `Con un tocco speciale di <strong>${specialAdded.join(', ')}</strong> e gli scherzetti della tua <strong>Patatina</strong>! ❤️`
     : `Perfetta anche senza ingredienti segreti — grazie agli scherzetti della tua <strong>Patatina</strong>! ❤️`;
-  finalText.innerHTML = `Farina pesata, uova rotte, impasto mescolato, glassato e decorato alla perfezione.<br><br>${extraMsg}`;
+  finalText.innerHTML = `Impasto perfetto, cioccolato tritato col latte, ripieno spalmato dentro il cuore e decorato con cura.<br><br>${extraMsg}`;
   finalOverlay.classList.add('active');
   SFX.chime();
   spawnParticles(window.innerWidth / 2, window.innerHeight / 2, '❤️', 16);

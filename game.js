@@ -337,7 +337,7 @@ function renderShelves() {
             setTimeout(() => sayPotato('I magici sono bonus! ✨'), 300);
           }
         } else if (step === 'add') {
-          markUsed(item.id);
+          if (!item.special) markUsed(item.id);
           bounceBowl();
           SFX.pop(item.special ? 1.25 : 0.98);
           spawnParticles(e.clientX, e.clientY, item.emoji, 8);
@@ -587,7 +587,7 @@ finishBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   step = 'done';
   const extraMsg = specialAdded.length > 0
-    ? `Con un tocco speciale di <strong>${specialAdded.join(', ')}</strong> e gli scherzetti della tua <strong>Patatina</strong>! ❤️`
+    ? `Con un tocco speciale di <strong>${Object.entries(specialAdded.reduce((acc, k) => { acc[k] = (acc[k] || 0) + 1; return acc; }, {})).map(([k, v]) => v > 1 ? k + ' ×' + v : k).join(', ')}</strong> e gli scherzetti della tua <strong>Patatina</strong>! ❤️`
     : `Perfetta anche senza ingredienti segreti — grazie agli scherzetti della tua <strong>Patatina</strong>! ❤️`;
   finalText.innerHTML = `Impasto perfetto, cioccolato tritato col latte, ripieno spalmato dentro il cuore e decorato con cura.<br><br>${extraMsg}`;
   finalOverlay.classList.add('active');
@@ -601,3 +601,22 @@ renderShelves();
 
 
 
+
+// Messaggio segreto nella schermata iniziale
+const secretOverlay = document.getElementById('secret-overlay');
+const secretBtn = document.getElementById('secret-btn');
+const closeSecretBtn = document.getElementById('close-secret-btn');
+if (secretBtn && secretOverlay && closeSecretBtn) {
+  secretBtn.addEventListener('click', () => {
+    ensureAudio();
+    SFX.chime();
+    secretOverlay.classList.add('active');
+  });
+  closeSecretBtn.addEventListener('click', () => {
+    SFX.pick();
+    secretOverlay.classList.remove('active');
+  });
+  secretOverlay.addEventListener('click', (e) => {
+    if (e.target === secretOverlay) secretOverlay.classList.remove('active');
+  });
+}

@@ -10,13 +10,30 @@
   <div class="game-wrapper">
     <div class="game-container">
 
+      
+      <!-- Modale messaggio segreto -->
+      <div id="secret-overlay">
+        <div class="final-card secret-card">
+          <div style="font-size:2.3rem; margin-bottom:6px;">💌💖✨</div>
+          <h2>Per te, Patatina mia</h2>
+          <p>
+            Ho preparato questo piccolo angolo solo per strapparti un sorriso.<br><br>
+            Tra tutte le ricette del mondo, la mia preferita restiamo noi: un pizzico di <strong>pazienza</strong>, tante risate e tutto l'<strong>amore</strong> infinito che provo per te.<br><br>
+            Grazie per rendere ogni giornata più dolce. Ti amo ❤️
+          </p>
+          <button id="close-secret-btn">Chiudi ✕</button>
+        </div>
+      </div>
       <!-- Schermata iniziale -->
       <div id="start-overlay">
         <div class="start-card">
           <div style="font-size:2.6rem;">🎂🥔💖</div>
           <h1>La Cucina del Cuore</h1>
           <p>Prepara una torta a cuore con ripieno al cioccolato insieme alla tua Patatina!</p>
-          <button id="play-btn">Gioca ▶</button>
+          <div class="start-actions">
+            <button id="play-btn">Gioca ▶</button>
+            <button id="secret-btn">💌 Messaggio segreto</button>
+          </div>
         </div>
       </div>
 
@@ -173,4 +190,5 @@
   <script src="game.js"></script>
 </body>
 </html>
+
 

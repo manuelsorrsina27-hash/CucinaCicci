@@ -781,3 +781,52 @@ html, body {
   transform: translateX(-50%) !important;
   margin-top: 0 !important;
 }
+
+/* === BOTTONE E MODALE MESSAGGIO SEGRETO === */
+.start-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+#secret-btn {
+  background: #fff5f8;
+  color: #d65a6e;
+  border: 2.5px solid #ff9ebb;
+  border-radius: 999px;
+  padding: 7px 22px;
+  font-family: inherit;
+  font-size: clamp(0.78rem, 1.25vw, 0.92rem);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(214, 90, 110, 0.2);
+  transition: transform 0.12s, background 0.15s;
+}
+#secret-btn:hover { background: #ffe5ec; transform: translateY(-1px); }
+#secret-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(214, 90, 110, 0.2); }
+
+#secret-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(92, 61, 46, 0.5);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 110;
+  padding: 16px;
+}
+#secret-overlay.active { display: flex; }
+.secret-card { border-color: #ff9ebb; }
+#close-secret-btn {
+  background: linear-gradient(180deg, #ff758f, #d65a6e);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 22px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #a43c4e;
+}

@@ -230,7 +230,7 @@ html, body {
 .scale-feet { width: 82%; display: flex; justify-content: space-between; padding: 0 6%; }
 .scale-feet span { width: 16%; height: 5px; background: #5c3d2e; border-radius: 0 0 4px 4px; }
 
-/* Ciotola più compatta e sobria in stile pastello */
+/* Ciotola compatta e sobria in stile pastello */
 #bowl-zone {
   width: 16.5%;
   min-width: 125px;
@@ -277,7 +277,7 @@ html, body {
   0% { transform: translate(-20px, 4px) rotate(-18deg); }
   100% { transform: translate(20px, 6px) rotate(18deg); }
 }
-#mix-bar-wrap {
+.progress-wrap {
   display: none;
   position: absolute;
   top: -36%;
@@ -288,12 +288,47 @@ html, body {
   border-radius: 999px;
   overflow: hidden;
 }
-#mix-bar {
+.progress-fill {
   height: 100%; width: 0%;
   background: linear-gradient(90deg, #ffb4a2, #ff758f, #d65a6e);
+  transition: width 0.08s linear;
 }
 
-/* Torta a cuore con glassatura e decorazioni */
+/* Step 7: Tritatutto cioccolato + latte */
+#chopper-zone {
+  width: 17%;
+  min-width: 130px;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+#chopper-zone.shake {
+  animation: chopperShake 0.16s ease-in-out;
+}
+@keyframes chopperShake {
+  0% { transform: translateX(-50%) rotate(0deg); }
+  25% { transform: translateX(calc(-50% - 5px)) rotate(-4deg); }
+  75% { transform: translateX(calc(-50% + 5px)) rotate(4deg); }
+  100% { transform: translateX(-50%) rotate(0deg); }
+}
+.chopper-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 5px 5px rgba(92, 61, 46, 0.25));
+}
+.chopper-hint {
+  margin-top: 4px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid #d4a373;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: clamp(0.54rem, 0.9vw, 0.72rem);
+  font-weight: 700;
+  color: #5c3d2e;
+  white-space: nowrap;
+}
+
+/* Torta a cuore con spalmata di ripieno + glassatura + decorazioni */
 #pan-zone {
   width: 21%;
   min-width: 155px;
@@ -306,7 +341,23 @@ html, body {
 }
 #heart-pan-svg { width: 100%; height: auto; display: block; }
 #cake-batter, #cake-glaze { transition: opacity 0.4s, fill 0.3s; }
-#deco-layer { position: absolute; inset: 0; }
+
+/* Canvas per colorare dentro il ripieno al cioccolato */
+#filling-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  touch-action: none;
+  z-index: 4;
+}
+#filling-canvas.active {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+#deco-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .cake-deco {
   position: absolute;
   font-size: clamp(1.05rem, 1.8vw, 1.45rem);
@@ -368,8 +419,7 @@ html, body {
 }
 .deco-btn.active { background: #ff758f; color: #fff; }
 
-#finish-btn {
-  display: none;
+.action-btn {
   background: linear-gradient(180deg, #ff758f, #d65a6e);
   color: #fff;
   border: 2px solid #fff;
@@ -382,6 +432,35 @@ html, body {
   box-shadow: 0 3px 0 #a43c4e;
   white-space: nowrap;
 }
+#spread-controls {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: absolute;
+  top: 103%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+}
+#spread-bar-wrap {
+  position: relative;
+  top: 0;
+  display: block;
+  width: 145px;
+  height: 12px;
+  background: #fff;
+  border: 2px solid #6d4c3d;
+  border-radius: 999px;
+  overflow: hidden;
+}
+#spread-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #8d5a3b, #5c3317);
+  transition: width 0.08s linear;
+}
+#finish-btn { display: none; }
 
 /* Hotspot forno incassato */
 #oven-hotspot {
@@ -419,7 +498,7 @@ html, body {
   text-align: center;
 }
 
-/* Patatina SEMPRE presente e libera di passeggiare sul bancone */
+/* Patatina SEMPRE presente sul bancone */
 #potato-helper {
   position: absolute;
   bottom: 37.2%;
@@ -516,3 +595,45 @@ html, body {
 .flying-item { font-size: 2rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2)); }
 .particle { font-size: 1.35rem; animation: floatUp 0.85s ease-out forwards; }
 @keyframes floatUp { 0% { transform: translateY(0) scale(0.8); opacity: 1; } 100% { transform: translateY(-72px) scale(1.4); opacity: 0; } }
+
+/* === FIX POSIZIONE TORTA SUL BANCONE === */
+#pan-zone {
+  position: absolute !important;
+  bottom: 37.2% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 20% !important;
+  min-width: 145px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: none;
+}
+#pan-zone.active {
+  display: block !important;
+}
+.pan-inner {
+  position: relative !important;
+  width: 100% !important;
+  line-height: 0;
+}
+#heart-pan-svg {
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+}
+#filling-canvas {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+#spread-controls,
+#cake-controls {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 45 !important;
+}

@@ -541,7 +541,7 @@ fillingCanvas.addEventListener('pointerdown', (e) => {
   paintAt(e.clientX, e.clientY);
 });
 fillingCanvas.addEventListener('pointermove', (e) => {
-  if (!spreading || step !== 'spread') return;
+  if (step !== 'spread') return; if (e.pointerType !== 'mouse' && !spreading) return;
   paintAt(e.clientX, e.clientY);
 });
 fillingCanvas.addEventListener('pointerup', () => { spreading = false; });
@@ -597,3 +597,4 @@ finishBtn.addEventListener('click', (e) => {
 document.getElementById('restart-btn').addEventListener('click', () => location.reload());
 
 renderShelves();
+

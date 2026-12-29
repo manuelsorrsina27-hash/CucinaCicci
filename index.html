@@ -9,6 +9,17 @@
 <body>
   <div class="game-wrapper">
     <div class="game-container">
+
+      <!-- Schermata iniziale -->
+      <div id="start-overlay">
+        <div class="start-card">
+          <div style="font-size:2.6rem;">🎂🥔💖</div>
+          <h1>La Cucina del Cuore</h1>
+          <p>Prepara una torta a cuore passo dopo passo con l'aiuto (e gli scherzetti) della tua Patatina!</p>
+          <button id="play-btn">Gioca ▶</button>
+        </div>
+      </div>
+
       <div class="ui-header">
         <div class="title-box">🥔 La Cucina del Cuore</div>
         <div class="instruction-bubble" id="instruction">Step 1: Trascina la Farina 00 sulla bilancia fino a 250g!</div>
@@ -35,62 +46,64 @@
         </div>
       </div>
 
-      <!-- Step 2, 3, 4: Ciotola in ceramica pastello con cuoricini -->
+      <!-- Step 2, 3, 4: Ciotola semplice e compatta -->
       <div class="counter-prop" id="bowl-zone">
         <div id="mix-bar-wrap"><div id="mix-bar"></div></div>
         <div id="whisk">🥄</div>
         <div id="batter"></div>
-        <svg class="bowl-svg" viewBox="0 0 240 132">
-          <defs>
-            <linearGradient id="bowlBody" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#ffd9e1"/>
-              <stop offset="60%" stop-color="#f7b7c6"/>
-              <stop offset="100%" stop-color="#e599ad"/>
-            </linearGradient>
-          </defs>
-          <!-- Interno -->
-          <ellipse cx="120" cy="34" rx="104" ry="23" fill="#f3e5d8" stroke="#6d4c3d" stroke-width="4"/>
-          <!-- Corpo ciotola -->
-          <path d="M16 34 C18 92, 54 120, 86 122 L154 122 C186 120, 222 92, 224 34 C205 52, 35 52, 16 34 Z" fill="url(#bowlBody)" stroke="#6d4c3d" stroke-width="4" stroke-linejoin="round"/>
-          <!-- Bordino arrotondato -->
-          <path d="M16 34 C35 52, 205 52, 224 34" fill="none" stroke="#fff3f6" stroke-width="5" stroke-linecap="round"/>
-          <!-- Cuoricini decorativi -->
-          <path d="M72 86 c0 0 -10 -7 -10 -13 c0 -4 3 -6 6 -6 c2 0 4 1 4 3 c0 -2 2 -3 4 -3 c3 0 6 2 6 6 c0 6 -10 13 -10 13z" fill="#e06384"/>
-          <path d="M120 94 c0 0 -12 -8 -12 -15 c0 -4 3 -7 7 -7 c2 0 4 1 5 3 c1 -2 3 -3 5 -3 c4 0 7 3 7 7 c0 7 -12 15 -12 15z" fill="#e06384"/>
-          <path d="M168 86 c0 0 -10 -7 -10 -13 c0 -4 3 -6 6 -6 c2 0 4 1 4 3 c0 -2 2 -3 4 -3 c3 0 6 2 6 6 c0 6 -10 13 -10 13z" fill="#e06384"/>
-          <!-- Base ciotola -->
-          <rect x="84" y="120" width="72" height="8" rx="4" fill="#e599ad" stroke="#6d4c3d" stroke-width="3.5"/>
-          <!-- Riflesso ceramica -->
-          <path d="M36 58 C42 84, 58 100, 74 108" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+        <svg class="bowl-svg" viewBox="0 0 220 118">
+          <ellipse cx="110" cy="30" rx="94" ry="20" fill="#efe3d5" stroke="#5c3d2e" stroke-width="4"/>
+          <path d="M16 30 C20 82, 50 106, 78 108 L142 108 C170 106, 200 82, 204 30 C186 46, 34 46, 16 30 Z" fill="#fff5ee" stroke="#5c3d2e" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M16 30 C34 46, 186 46, 204 30" fill="none" stroke="#ffccd5" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="78" y="106" width="64" height="7" rx="3.5" fill="#f3d5dc" stroke="#5c3d2e" stroke-width="3.5"/>
         </svg>
       </div>
 
-      <!-- Step 5 & 7: Tortiera / Torta a cuore -->
+      <!-- Step 5 & 7: Tortiera / Torta a cuore glassabile in stile cartoon -->
       <div class="counter-prop" id="pan-zone">
         <div class="pan-inner">
-          <svg id="heart-pan-svg" viewBox="0 0 200 175">
-            <path d="M100 160 C100 160 14 102 14 52 C14 23 38 8 64 8 C82 8 94 20 100 32 C106 20 118 8 136 8 C162 8 186 23 186 52 C186 102 100 160 100 160 Z" fill="#e9d8cc" stroke="#5c3d2e" stroke-width="5"/>
-            <path id="pan-fill" d="M100 154 C100 154 22 100 22 54 C22 30 42 16 65 16 C81 16 93 27 100 38 C107 27 119 16 135 16 C158 16 178 30 178 54 C178 100 100 154 100 154 Z" fill="#ff758f"/>
+          <svg id="heart-pan-svg" viewBox="0 0 220 175">
+            <!-- Lato 3D della tortiera / torta -->
+            <path id="cake-side" d="M22 68 C22 118, 110 162, 110 162 C110 162, 198 118, 198 68 L198 84 C198 134, 110 170, 110 170 C110 170, 22 134, 22 84 Z" fill="#d9c6b8" stroke="#5c3d2e" stroke-width="4" stroke-linejoin="round"/>
+            <!-- Bordo superiore tortiera -->
+            <path id="pan-rim" d="M110 156 C110 156 18 104 18 58 C18 29 42 14 68 14 C86 14 100 26 110 40 C120 26 134 14 152 14 C178 14 202 29 202 58 C202 104 110 156 110 156 Z" fill="#efe3d5" stroke="#5c3d2e" stroke-width="4.5"/>
+            <!-- Interno crudo / pan di spagna cotto -->
+            <path id="cake-batter" d="M110 148 C110 148 28 100 28 58 C28 36 47 22 68 22 C84 22 99 34 110 46 C121 34 136 22 152 22 C173 22 192 36 192 58 C192 100 110 148 110 148 Z" fill="#f7dec0" stroke="#c99f77" stroke-width="2" opacity="0"/>
+            <!-- Strato glassa colata morbida -->
+            <path id="cake-glaze" d="M110 132 C102 136 92 126 84 121 C74 115 62 114 54 104 C44 91 31 82 29 61 C28 37 47 22 68 22 C84 22 99 34 110 46 C121 34 136 22 152 22 C173 22 192 37 191 61 C189 82 176 91 166 104 C158 114 146 115 136 121 C128 126 118 136 110 132 Z" fill="#ff9ebb" stroke="#5c3d2e" stroke-width="3" opacity="0"/>
+            <!-- Riflesso glassa -->
+            <path id="glaze-shine" d="M48 48 C52 38 64 33 74 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0"/>
           </svg>
           <div id="deco-layer"></div>
         </div>
-        <div class="deco-toolbar" id="deco-toolbar">
-          <button class="deco-btn active" data-deco="🍓">🍓 Fragole</button>
-          <button class="deco-btn" data-deco="💖">💖 Cuori</button>
-          <button class="deco-btn" data-deco="✨">✨ Zucchero</button>
-          <button class="deco-btn" data-deco="🧁">🧁 Panna</button>
+
+        <div class="controls-stack" id="cake-controls">
+          <div class="deco-toolbar">
+            <span class="toolbar-label">Glassa:</span>
+            <button class="glaze-btn" data-glaze="#ff9ebb" style="background:#ff9ebb;" title="Fragola"></button>
+            <button class="glaze-btn" data-glaze="#8d5a3b" style="background:#8d5a3b;" title="Cioccolato"></button>
+            <button class="glaze-btn" data-glaze="#fff3d6" style="background:#fff3d6;" title="Vaniglia"></button>
+            <button class="glaze-btn" data-glaze="#a8e6cf" style="background:#a8e6cf;" title="Menta"></button>
+            <button class="deco-btn" id="clear-glaze-btn" title="Togli glassa">✖</button>
+          </div>
+          <div class="deco-toolbar">
+            <button class="deco-btn active" data-deco="🍓">🍓 Fragole</button>
+            <button class="deco-btn" data-deco="💖">💖 Cuori</button>
+            <button class="deco-btn" data-deco="✨">✨ Zucchero</button>
+            <button class="deco-btn" data-deco="🧁">🧁 Panna</button>
+          </div>
+          <button id="finish-btn">Consegna la torta! ✨</button>
         </div>
-        <button id="finish-btn">Consegna la torta! ✨</button>
       </div>
 
-      <!-- Step 6: Hotspot sul forno -->
+      <!-- Step 6: Hotspot forno incassato -->
       <div id="oven-hotspot">
         <div id="oven-label">🔥 Tocca per<br>infornare!</div>
       </div>
 
-      <!-- Patatina Aiutante -->
-      <div id="potato-helper">
-        <div id="potato-bubble">Ti aiuto io!</div>
+      <!-- Patatina Aiutante (sempre presente sul bancone) -->
+      <div id="potato-helper" title="Tocca la Patatina!">
+        <div id="potato-bubble">Pronta!</div>
         <svg class="potato-svg" viewBox="0 0 110 125">
           <path d="M32 30 C20 12, 44 4, 55 16 C66 4, 90 12, 78 30 Z" fill="#fff" stroke="#5c3d2e" stroke-width="3.5"/>
           <rect x="33" y="26" width="44" height="11" rx="4" fill="#fff" stroke="#5c3d2e" stroke-width="3.5"/>
@@ -114,13 +127,13 @@
         <div class="final-card">
           <div style="font-size:2.6rem; margin-bottom:4px;">🎂💖🥔</div>
           <h2>La Torta a Cuore è pronta!</h2>
-          <p>
-            Farina pesata con precisione, uova rotte, impasto mescolato e decorato alla perfezione...<br><br>
-            ma l'ingrediente più importante resta sempre <strong>Amore, Pazienza, Felicità</strong> e l'aiuto segreto della tua <strong>Patatina</strong>! ❤️
+          <p id="final-text">
+            Farina pesata, uova rotte, impasto mescolato, glassato e decorato alla perfezione!
           </p>
           <button id="restart-btn">Cucina di nuovo</button>
         </div>
       </div>
+
     </div>
   </div>
 

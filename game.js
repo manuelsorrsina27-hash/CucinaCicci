@@ -14,7 +14,6 @@ document.getElementById('sound-btn').addEventListener('click', (e) => {
   e.target.textContent = soundOn ? '🔊' : '🔇';
 });
 
-// Suoni morbidi e sincronizzati
 const SFX = {
   pick() {
     const ctx = ensureAudio(); if (!ctx) return;
@@ -105,6 +104,7 @@ const shelves = {
   ]
 };
 
+const startOverlay = document.getElementById('start-overlay');
 const stepBadge = document.getElementById('step-badge');
 const instruction = document.getElementById('instruction');
 const scaleZone = document.getElementById('scale-zone');
@@ -116,18 +116,32 @@ const whisk = document.getElementById('whisk');
 const mixBarWrap = document.getElementById('mix-bar-wrap');
 const mixBar = document.getElementById('mix-bar');
 const panZone = document.getElementById('pan-zone');
-const panFill = document.getElementById('pan-fill');
+const cakeSide = document.getElementById('cake-side');
+const cakeBatter = document.getElementById('cake-batter');
+const cakeGlaze = document.getElementById('cake-glaze');
+const glazeShine = document.getElementById('glaze-shine');
 const decoLayer = document.getElementById('deco-layer');
-const decoToolbar = document.getElementById('deco-toolbar');
+const cakeControls = document.getElementById('cake-controls');
 const finishBtn = document.getElementById('finish-btn');
 const ovenHotspot = document.getElementById('oven-hotspot');
 const ovenLabel = document.getElementById('oven-label');
 const potatoHelper = document.getElementById('potato-helper');
 const potatoBubble = document.getElementById('potato-bubble');
 const finalOverlay = document.getElementById('final-overlay');
+const finalText = document.getElementById('final-text');
 
-let step = 'weigh', flourGrams = 0, eggsBroken = 0, addedOthers = 0;
-let mixProgress = 0, selectedDeco = '🍓', decoCount = 0, potatoTimer;
+let started = false;
+let step = 'weigh', flourGrams = 0, eggsBroken = 0, requiredPantry = 0;
+let specialAdded = [], mixProgress = 0, selectedDeco = '🍓', decoCount = 0;
+let hasGlaze = false, bubbleTimer;
+
+document.getElementById('play-btn').addEventListener('click', () => {
+  started = true;
+  ensureAudio();
+  SFX.chime();
+  startOverlay.classList.add('hidden');
+  sayPotato('Iniziamo chef! 👩‍🍳', 2200);
+});
 
 function spawnParticles(x, y, emoji, count = 6) {
   for (let i = 0; i < count; i++) {
@@ -146,46 +160,84 @@ function bounceBowl() {
   setTimeout(() => bowlZone.classList.remove('bounce'), 200);
 }
 
-function potatoToss(text, emoji, targetEl = bowlZone) {
+// Patatina sempre presente: passeggia e fa scherzetti
+function sayPotato(text, dur = 2400) {
   potatoBubble.textContent = text;
-  potatoHelper.classList.add('show');
+  potatoBubble.classList.add('visible');
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => potatoBubble.classList.remove('visible'), dur);
+}
 
-  setTimeout(() => {
-    potatoHelper.classList.add('toss');
-    SFX.toss();
+const spots = [20, 27, 63, 71, 78];
+const jokes = [
+  'Posso assaggiare? 👀',
+  'Non ho rubato nulla!',
+  'Profumino ottimo! 🤤',
+  'Forzaaa chef!',
+  'Gnam gnam... cioè no!'
+];
 
-    const pRect = potatoHelper.getBoundingClientRect();
-    const tRect = targetEl.getBoundingClientRect();
-    const startX = pRect.left + pRect.width * 0.15;
-    const startY = pRect.top + pRect.height * 0.45;
-    const endX = tRect.left + tRect.width / 2;
-    const endY = tRect.top + tRect.height * 0.3;
+function roamPotato() {
+  if (!started) return;
+  const currentLeft = parseFloat(potatoHelper.style.left) || 22;
+  const next = spots[Math.floor(Math.random() * spots.length)];
+  potatoHelper.classList.toggle('flip', next > currentLeft);
+  potatoHelper.style.left = next + '%';
 
-    const flyer = document.createElement('div');
-    flyer.className = 'flying-item';
-    flyer.textContent = emoji;
-    flyer.style.left = startX + 'px';
-    flyer.style.top = startY + 'px';
-    document.body.appendChild(flyer);
+  if (Math.random() < 0.45) {
+    setTimeout(() => {
+      potatoHelper.classList.add('prank');
+      sayPotato(jokes[Math.floor(Math.random() * jokes.length)]);
+      const r = potatoHelper.getBoundingClientRect();
+      spawnParticles(r.left + r.width / 2, r.top, '✨', 3);
+      setTimeout(() => potatoHelper.classList.remove('prank'), 650);
+    }, 1500);
+  }
+}
+setInterval(roamPotato, 4200);
 
-    const anim = flyer.animate([
-      { transform: 'translate(0, 0) scale(0.8) rotate(0deg)' },
-      { transform: `translate(${(endX - startX) * 0.5}px, ${Math.min(-95, (endY - startY) - 65)}px) scale(1.3) rotate(-180deg)` },
-      { transform: `translate(${endX - startX}px, ${endY - startY}px) scale(0.95) rotate(-360deg)` }
-    ], { duration: 600, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' });
+potatoHelper.addEventListener('click', () => {
+  SFX.pop(1.3);
+  potatoHelper.classList.add('prank');
+  sayPotato('Ehi, mi fai il solletico! 😆');
+  const r = potatoHelper.getBoundingClientRect();
+  spawnParticles(r.left + r.width / 2, r.top + 10, '😄', 4);
+  setTimeout(() => potatoHelper.classList.remove('prank'), 620);
+});
 
-    anim.onfinish = () => {
-      flyer.remove();
-      if (targetEl === bowlZone) bounceBowl();
-      SFX.pop(1.1);
-      spawnParticles(endX, endY, emoji, 8);
-    };
+function potatoToss(text, emoji, targetEl) {
+  sayPotato(text, 2500);
+  if (!targetEl || !targetEl.offsetParent) return;
+  potatoHelper.classList.add('toss');
+  SFX.toss();
 
-    setTimeout(() => potatoHelper.classList.remove('toss'), 520);
-  }, 550);
+  const pRect = potatoHelper.getBoundingClientRect();
+  const tRect = targetEl.getBoundingClientRect();
+  const startX = pRect.left + pRect.width * 0.5;
+  const startY = pRect.top + pRect.height * 0.35;
+  const endX = tRect.left + tRect.width / 2;
+  const endY = tRect.top + tRect.height * 0.35;
 
-  clearTimeout(potatoTimer);
-  potatoTimer = setTimeout(() => potatoHelper.classList.remove('show'), 2800);
+  const flyer = document.createElement('div');
+  flyer.className = 'flying-item';
+  flyer.textContent = emoji;
+  flyer.style.left = startX + 'px';
+  flyer.style.top = startY + 'px';
+  document.body.appendChild(flyer);
+
+  const anim = flyer.animate([
+    { transform: 'translate(0, 0) scale(0.8) rotate(0deg)' },
+    { transform: `translate(${(endX - startX) * 0.5}px, ${Math.min(-90, (endY - startY) - 60)}px) scale(1.25) rotate(-180deg)` },
+    { transform: `translate(${endX - startX}px, ${endY - startY}px) scale(0.95) rotate(-360deg)` }
+  ], { duration: 580, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' });
+
+  anim.onfinish = () => {
+    flyer.remove();
+    if (targetEl === bowlZone) bounceBowl();
+    SFX.pop(1.1);
+    spawnParticles(endX, endY, emoji, 7);
+  };
+  setTimeout(() => potatoHelper.classList.remove('toss'), 520);
 }
 
 function markUsed(id) {
@@ -210,11 +262,9 @@ function renderShelves() {
 
       let dragging = false;
       el.addEventListener('pointerdown', (e) => {
-        if (el.classList.contains('used')) return;
-        if ((step === 'weigh' && item.id !== 'farina') || (step === 'eggs' && item.id !== 'uova')) {
-          SFX.nope();
-          return;
-        }
+        if (!started || el.classList.contains('used')) return;
+        if (step === 'weigh' && item.id !== 'farina') { SFX.nope(); return; }
+        if (step === 'eggs' && item.id !== 'uova') { SFX.nope(); return; }
         if (step === 'add' && (item.id === 'farina' || item.id === 'uova')) return;
         if (!['weigh', 'eggs', 'add'].includes(step)) return;
 
@@ -252,39 +302,42 @@ function renderShelves() {
             markUsed('farina');
             step = 'eggs';
             stepBadge.textContent = 'Step 2/7';
-            instruction.textContent = 'Step 2: Trascina le Uova nella ciotola per romperle (2 volte)!';
+            instruction.textContent = 'Step 2: Trascina le Uova nella ciotola (2 volte)!';
             setActiveProp(bowlZone);
-            batter.style.opacity = 0.3;
+            batter.style.opacity = 0.35;
             SFX.chime();
-            setTimeout(() => potatoToss('Occhio ai gusci!', '🥚'), 300);
+            setTimeout(() => potatoToss('Occhio ai gusci!', '🥚', bowlZone), 300);
           }
         } else if (step === 'eggs' && item.id === 'uova') {
           eggsBroken++;
           bounceBowl();
           SFX.crack();
           spawnParticles(e.clientX, e.clientY, '🥚', 7);
-          batter.style.opacity = eggsBroken === 1 ? 0.48 : 0.65;
+          batter.style.opacity = eggsBroken === 1 ? 0.52 : 0.68;
 
           if (eggsBroken >= 2) {
             markUsed('uova');
             step = 'add';
             stepBadge.textContent = 'Step 3/7';
-            instruction.textContent = 'Step 3: Metti zucchero, latte e gli ingredienti magici!';
+            instruction.textContent = 'Step 3: Aggiungi Zucchero e Latte (quelli speciali sono opzionali!)';
             SFX.chime();
-            setTimeout(() => potatoToss('Pazienza extra!', '🕊️'), 300);
+            setTimeout(() => sayPotato('I magici sono bonus! ✨'), 300);
           }
         } else if (step === 'add') {
           markUsed(item.id);
-          addedOthers++;
           bounceBowl();
-          SFX.pop(0.9 + addedOthers * 0.08);
+          SFX.pop(item.special ? 1.25 : 0.98);
           spawnParticles(e.clientX, e.clientY, item.emoji, 8);
-          batter.style.opacity = Math.min(1, 0.65 + addedOthers * 0.07);
+          if (item.special) {
+            specialAdded.push(item.label);
+            sayPotato(`Che bel tocco di ${item.label}!`);
+          } else {
+            requiredPantry++;
+          }
+          batter.style.opacity = Math.min(1, 0.68 + (requiredPantry + specialAdded.length) * 0.07);
 
-          if (addedOthers === 2) setTimeout(() => potatoToss('Un po\' di coccole!', '🤗'), 260);
-          else if (addedOthers === 4) setTimeout(() => potatoToss('Un bacio segreto!', '💋'), 260);
-
-          if (addedOthers >= 5) {
+          // Bastano Zucchero e Latte (2 ingredienti obbligatori)
+          if (requiredPantry >= 2) {
             step = 'mix';
             stepBadge.textContent = 'Step 4/7';
             instruction.textContent = 'Step 4: Muovi il dito o il mouse nella ciotola per mescolare!';
@@ -309,10 +362,10 @@ function renderShelves() {
 bowlZone.addEventListener('pointermove', (e) => {
   if (step !== 'mix' || (e.buttons === 0 && e.pointerType === 'mouse')) return;
   whisk.classList.add('stirring');
-  mixProgress = Math.min(100, mixProgress + 2.2);
+  mixProgress = Math.min(100, mixProgress + 2.4);
   mixBar.style.width = mixProgress + '%';
   batter.style.background = mixProgress > 55
-    ? 'radial-gradient(circle at 38% 35%, #ffe9ef, #ffb8cb)'
+    ? 'radial-gradient(circle at 38% 35%, #fff0f4, #ffd1de)'
     : 'radial-gradient(circle at 38% 35%, #fff9e6, #f7d9b5)';
   SFX.swirl();
 
@@ -331,19 +384,19 @@ bowlZone.addEventListener('pointermove', (e) => {
 });
 bowlZone.addEventListener('pointerup', () => whisk.classList.remove('stirring'));
 
-// Step 5 & 7
+// Step 5 (versa) e Step 7 (decora)
 panZone.addEventListener('click', (e) => {
   if (step === 'pour') {
-    panFill.style.opacity = 1;
+    cakeBatter.style.opacity = 1;
     SFX.pop(0.85);
-    spawnParticles(e.clientX, e.clientY, '💖', 9);
+    spawnParticles(e.clientX, e.clientY, '💖', 8);
     step = 'bake';
     stepBadge.textContent = 'Step 6/7';
-    instruction.textContent = 'Step 6: Tocca il forno illuminato a destra per cuocere!';
+    instruction.textContent = 'Step 6: Tocca il forno illuminato a destra per infornare!';
     ovenHotspot.classList.add('active');
-    potatoToss('Attenta a non bruciarla!', '🔥', ovenHotspot);
+    potatoToss('Inforniamola!', '🔥', ovenHotspot);
   } else if (step === 'decorate') {
-    if (e.target.closest('.deco-toolbar') || e.target.closest('#finish-btn')) return;
+    if (e.target.closest('#cake-controls')) return;
     const rect = decoLayer.getBoundingClientRect();
     const x = e.clientX - rect.left, y = e.clientY - rect.top;
     if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
@@ -357,18 +410,20 @@ panZone.addEventListener('click', (e) => {
     decoCount++;
     SFX.pop(1 + Math.min(decoCount * 0.05, 0.4));
 
-    if (decoCount >= 3) finishBtn.style.display = 'inline-block';
+    if (decoCount >= 2 || hasGlaze) finishBtn.style.display = 'inline-block';
   }
 });
 
-// Step 6: Forno
+// Step 6: Forno — la teglia sparisce mentre cuoce!
 ovenHotspot.addEventListener('click', () => {
   if (step !== 'bake') return;
   step = 'baking';
+  setActiveProp(null); // NASCONDE la teglia sul bancone!
   ovenHotspot.classList.add('baking');
   let sec = 3;
   ovenLabel.textContent = `Cottura: ${sec}s...`;
   SFX.pop(0.9);
+  sayPotato('Aspettiamo... ⏳');
 
   const timer = setInterval(() => {
     sec--;
@@ -380,19 +435,50 @@ ovenHotspot.addEventListener('click', () => {
       SFX.ding();
       ovenHotspot.classList.remove('active', 'baking');
       ovenLabel.innerHTML = '🔥 Tocca per<br>infornare!';
+      // La torta torna sul bancone bella dorata
+      cakeBatter.setAttribute('fill', '#e3a869');
+      cakeSide.setAttribute('fill', '#c98a4b');
+      setActiveProp(panZone);
       step = 'decorate';
       stepBadge.textContent = 'Step 7/7';
-      instruction.textContent = 'Step 7: Decora la torta a cuore cliccandoci sopra!';
-      decoToolbar.style.display = 'flex';
-      potatoToss('È bellissima!', '🍓', panZone);
+      instruction.textContent = 'Step 7: Glassa e decora la tua torta a cuore!';
+      cakeControls.style.display = 'flex';
+      finishBtn.style.display = 'inline-block';
+      sayPotato('Che profumino! 😍');
     }
   }, 1000);
 });
 
-document.querySelectorAll('.deco-btn').forEach(btn => {
+// Controlli glassa
+document.querySelectorAll('.glaze-btn').forEach(btn => {
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
-    document.querySelectorAll('.deco-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.glaze-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    cakeGlaze.setAttribute('fill', btn.dataset.glaze);
+    cakeGlaze.style.opacity = 1;
+    glazeShine.style.opacity = 0.72;
+    hasGlaze = true;
+    SFX.pop(1.15);
+    const r = panZone.getBoundingClientRect();
+    spawnParticles(r.left + r.width / 2, r.top + r.height / 2, '✨', 5);
+  });
+});
+
+document.getElementById('clear-glaze-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  document.querySelectorAll('.glaze-btn').forEach(b => b.classList.remove('active'));
+  cakeGlaze.style.opacity = 0;
+  glazeShine.style.opacity = 0;
+  hasGlaze = false;
+  SFX.pick();
+});
+
+// Controlli decorazioni
+document.querySelectorAll('.deco-btn[data-deco]').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.querySelectorAll('.deco-btn[data-deco]').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     selectedDeco = btn.dataset.deco;
     SFX.pick();
@@ -402,6 +488,10 @@ document.querySelectorAll('.deco-btn').forEach(btn => {
 finishBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   step = 'done';
+  const extraMsg = specialAdded.length > 0
+    ? `Con un tocco speciale di <strong>${specialAdded.join(', ')}</strong> e gli scherzetti della tua <strong>Patatina</strong>! ❤️`
+    : `Perfetta anche senza ingredienti segreti — grazie agli scherzetti della tua <strong>Patatina</strong>! ❤️`;
+  finalText.innerHTML = `Farina pesata, uova rotte, impasto mescolato, glassato e decorato alla perfezione.<br><br>${extraMsg}`;
   finalOverlay.classList.add('active');
   SFX.chime();
   spawnParticles(window.innerWidth / 2, window.innerHeight / 2, '❤️', 16);

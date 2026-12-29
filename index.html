@@ -6,106 +6,624 @@
   <title>La Cucina della Patatina &amp; del Cuore</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    body { margin: 0; font-family: 'Fredoka', sans-serif; background: linear-gradient(180deg, #fff5eb 0%, #ffe8d6 100%); color: #5c3d2e; min-height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; touch-action: none; }
-    header { width: 100%; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(8px); border-bottom: 3px solid #f4cbb2; z-index: 10; }
-    header h1 { font-size: 1.15rem; margin: 0; color: #d65a6e; }
-    .step-badge { background: #ffb4a2; color: #5c3d2e; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; }
-    #instruction { margin-top: 10px; background: #ffffff; border: 3px solid #f4cbb2; border-radius: 20px; padding: 10px 20px; font-size: 1rem; font-weight: 600; text-align: center; max-width: 90%; box-shadow: 0 4px 10px rgba(92, 61, 46, 0.1); z-index: 5; }
-    #stage { position: relative; flex: 1; width: 100%; max-width: 520px; display: flex; align-items: center; justify-content: center; }
-    #bowl-zone { position: relative; width: 220px; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; transition: transform 0.2s; }
-    .bowl-svg { width: 220px; height: 140px; }
-    #batter { position: absolute; bottom: 62px; width: 160px; height: 36px; border-radius: 50%; background: #fff3d6; opacity: 0; transition: opacity 0.4s, background 0.5s, transform 0.15s; }
-    #mix-bar-wrap { display: none; position: absolute; bottom: -24px; width: 160px; height: 14px; background: #fff; border: 2px solid #d65a6e; border-radius: 10px; overflow: hidden; }
-    #mix-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #ff9ebb, #d65a6e); transition: width 0.1s; }
-    #oven-zone { display: none; flex-direction: column; align-items: center; justify-content: center; width: 230px; height: 200px; background: #e9d8cc; border: 6px solid #c9ada7; border-radius: 24px; position: relative; box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
-    #oven-window { width: 170px; height: 110px; background: #4a3f3a; border-radius: 14px; border: 4px solid #8d6e63; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: #ffd166; transition: background 0.4s; }
-    #oven-window.baking { background: radial-gradient(circle, #ff9f1c 0%, #6d2e1b 90%); }
-    #oven-timer { margin-top: 8px; font-weight: 700; color: #d65a6e; font-size: 1.1rem; }
-    #final-cake { display: none; flex-direction: column; align-items: center; text-align: center; padding: 10px 20px; animation: popIn 0.6s ease-out forwards; }
-    @keyframes popIn { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-    .dedication { background: #fff; border: 3px dashed #ff9ebb; border-radius: 20px; padding: 14px 20px; margin-top: 12px; max-width: 340px; line-height: 1.45; font-size: 1rem; box-shadow: 0 6px 14px rgba(214, 90, 110, 0.15); }
-    #restart-btn { margin-top: 14px; background: #d65a6e; color: #fff; border: none; border-radius: 25px; padding: 10px 24px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
-    #potato-helper { position: absolute; right: -130px; bottom: 20px; display: flex; flex-direction: column; align-items: center; transition: right 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 20; }
-    #potato-helper.show { right: 8px; }
-    #potato-bubble { background: #fff; border: 2px solid #d4a373; border-radius: 14px; padding: 6px 10px; font-size: 0.78rem; font-weight: 600; max-width: 140px; text-align: center; margin-bottom: 4px; box-shadow: 0 3px 8px rgba(0,0,0,0.1); }
-    #shelf { width: 100%; max-width: 600px; background: #d4a373; border-top: 6px solid #bc8a5f; padding: 14px 10px 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 112px; z-index: 10; }
-    .ingredient { background: #fff; border: 3px solid #f4cbb2; border-radius: 16px; padding: 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 78px; font-size: 0.8rem; font-weight: 700; cursor: grab; box-shadow: 0 4px 0 #e6b89c; touch-action: none; }
-    .ingredient.special { border-color: #ff9ebb; background: #fff0f5; box-shadow: 0 4px 0 #f4b6c2; }
-    .ingredient .emoji { font-size: 1.7rem; line-height: 1.1; }
-    .ingredient.dragging { position: fixed; z-index: 1000; pointer-events: none; transform: scale(1.15) rotate(-5deg); box-shadow: 0 12px 20px rgba(0,0,0,0.2); }
-    .particle { position: fixed; pointer-events: none; font-size: 1.4rem; animation: floatUp 0.9s ease-out forwards; z-index: 999; }
-    @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-70px) scale(1.4); opacity: 0; } }
+    body {
+      margin: 0;
+      font-family: 'Fredoka', sans-serif;
+      color: #5c3d2e;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      touch-action: none;
+      /* Sfondo cucina piastrellata */
+      background-color: #fff6ed;
+      background-image:
+        linear-gradient(90deg, rgba(244, 203, 178, 0.25) 2px, transparent 2px),
+        linear-gradient(rgba(244, 203, 178, 0.25) 2px, transparent 2px);
+      background-size: 46px 46px;
+    }
+
+    /* Finestra decorativa sullo sfondo */
+    .kitchen-bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .window {
+      position: absolute;
+      top: 72px;
+      left: 6%;
+      width: 110px;
+      height: 110px;
+      background: linear-gradient(180deg, #b8e1ff 0%, #e6f4ff 100%);
+      border: 6px solid #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 14px rgba(92, 61, 46, 0.12), inset 0 0 0 3px #f4cbb2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    .window::before, .window::after {
+      content: '';
+      position: absolute;
+      background: #fff;
+    }
+    .window::before { width: 5px; height: 100%; left: 50%; transform: translateX(-50%); }
+    .window::after { height: 5px; width: 100%; top: 50%; transform: translateY(-50%); }
+    .sun {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 26px;
+      height: 26px;
+      background: #ffd166;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #ffd166;
+    }
+    .bunting {
+      position: absolute;
+      top: 56px;
+      right: 4%;
+      display: flex;
+      gap: 6px;
+    }
+    .flag {
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 20px solid #ff9ebb;
+    }
+    .flag:nth-child(2n) { border-top-color: #ffd166; }
+    .flag:nth-child(3n) { border-top-color: #a8dadc; }
+
+    /* Header */
+    header {
+      width: 100%;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border-bottom: 4px solid #f4cbb2;
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(92, 61, 46, 0.08);
+    }
+    header h1 {
+      font-size: 1.05rem;
+      margin: 0;
+      color: #d65a6e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-badge {
+      background: #ffb4a2;
+      color: #5c3d2e;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      border: 2px solid #e69583;
+    }
+    #sound-btn {
+      background: #fff0f5;
+      border: 2px solid #ff9ebb;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Fumetto Istruzioni */
+    #instruction {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 3px solid #d65a6e;
+      border-radius: 24px;
+      padding: 8px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      max-width: 92%;
+      box-shadow: 0 5px 0 rgba(214, 90, 110, 0.18);
+      z-index: 15;
+    }
+
+    /* Palco principale (Tavolo da cucina) */
+    #stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 18px;
+      z-index: 5;
+    }
+
+    /* Ciotola con impasto animato */
+    #bowl-zone {
+      position: relative;
+      width: 240px;
+      height: 165px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 10;
+    }
+    #bowl-zone.bounce { transform: scale(1.08, 0.93); }
+    #bowl-zone.highlight { transform: scale(1.07); }
+    .bowl-svg { width: 230px; height: 145px; filter: drop-shadow(0 8px 10px rgba(92,61,46,0.18)); }
+
+    #batter {
+      position: absolute;
+      bottom: 84px;
+      width: 172px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #fff9e6, #ffe5b4);
+      opacity: 0;
+      transition: opacity 0.4s, background 0.5s, transform 0.15s;
+      border: 2px solid rgba(92, 61, 46, 0.15);
+      overflow: hidden;
+    }
+    #batter-swirl {
+      position: absolute;
+      inset: 4px 18px;
+      border-top: 3px solid rgba(255,255,255,0.8);
+      border-bottom: 3px solid rgba(214,90,110,0.25);
+      border-radius: 50%;
+    }
+    #whisk {
+      position: absolute;
+      top: -10px;
+      right: 30px;
+      font-size: 3rem;
+      display: none;
+      transform-origin: bottom center;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.15));
+    }
+    #whisk.stirring {
+      animation: stir 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes stir {
+      0% { transform: translate(-25px, 4px) rotate(-18deg); }
+      100% { transform: translate(25px, 8px) rotate(18deg); }
+    }
+
+    #mix-bar-wrap {
+      display: none;
+      position: absolute;
+      top: -36px;
+      width: 180px;
+      height: 18px;
+      background: #fff;
+      border: 3px solid #d65a6e;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+    #mix-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffb4a2, #ff758f, #d65a6e);
+      transition: width 0.1s;
+    }
+
+    /* Forno illustrato */
+    #oven-zone {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 240px;
+      height: 210px;
+      background: linear-gradient(180deg, #f3e5dc 0%, #e0c7b8 100%);
+      border: 6px solid #a98467;
+      border-radius: 26px;
+      position: relative;
+      box-shadow: 0 10px 22px rgba(92,61,46,0.2);
+      cursor: pointer;
+    }
+    .oven-knobs {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .knob {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #d65a6e;
+      border: 3px solid #5c3d2e;
+    }
+    #oven-window {
+      width: 180px;
+      height: 112px;
+      background: #463a35;
+      border-radius: 16px;
+      border: 5px solid #7f5539;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      transition: background 0.4s, box-shadow 0.4s;
+    }
+    #oven-window.baking {
+      background: radial-gradient(circle, #ffd166 0%, #f77f00 55%, #78290f 100%);
+      box-shadow: 0 0 24px rgba(247, 127, 0, 0.65) inset;
+      animation: pulseGlow 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes pulseGlow {
+      from { filter: brightness(0.95); }
+      to { filter: brightness(1.18); }
+    }
+    #oven-timer {
+      margin-top: 8px;
+      font-weight: 700;
+      color: #d65a6e;
+      font-size: 1rem;
+      background: #fff;
+      padding: 2px 12px;
+      border-radius: 12px;
+      border: 2px solid #f4cbb2;
+    }
+
+    /* Torta Finale */
+    #final-cake {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 16px;
+      animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.3) rotate(-6deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .dedication {
+      background: #fff;
+      border: 3px dashed #ff758f;
+      border-radius: 20px;
+      padding: 12px 18px;
+      margin-top: 10px;
+      max-width: 340px;
+      line-height: 1.45;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 18px rgba(214, 90, 110, 0.16);
+    }
+    #restart-btn {
+      margin-top: 12px;
+      background: linear-gradient(180deg, #ff758f, #d65a6e);
+      color: #fff;
+      border: 3px solid #fff;
+      border-radius: 28px;
+      padding: 10px 26px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #a43c4e;
+    }
+    #restart-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #a43c4e; }
+
+    /* Patatina Aiutante ANIMATA */
+    #potato-helper {
+      position: absolute;
+      right: -180px;
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: right 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 25;
+      pointer-events: none;
+    }
+    #potato-helper.show {
+      right: 12px;
+    }
+    #potato-helper.show .potato-svg {
+      animation: waddle 0.5s ease-in-out infinite alternate;
+    }
+    #potato-helper.toss .potato-svg {
+      animation: jumpToss 0.5s ease-out;
+    }
+    @keyframes waddle {
+      0% { transform: rotate(-6deg) translateY(0); }
+      100% { transform: rotate(6deg) translateY(-6px); }
+    }
+    @keyframes jumpToss {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-28px) scale(1.08) rotate(-14deg); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    #potato-bubble {
+      background: #fff;
+      border: 3px solid #d4a373;
+      border-radius: 16px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      max-width: 150px;
+      text-align: center;
+      margin-bottom: 4px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+      position: relative;
+    }
+    #potato-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      right: 26px;
+      border-width: 8px 6px 0;
+      border-style: solid;
+      border-color: #d4a373 transparent transparent;
+    }
+
+    /* Elemento lanciato dalla Patatina */
+    .flying-item {
+      position: fixed;
+      font-size: 2rem;
+      z-index: 999;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+    }
+
+    /* Mensola/Bancone Ingredienti */
+    #counter {
+      width: 100%;
+      background: linear-gradient(180deg, #e6b89c 0%, #d4a373 25%, #bc8a5f 100%);
+      border-top: 8px solid #fff3e6;
+      box-shadow: 0 -6px 16px rgba(92, 61, 46, 0.18);
+      padding: 12px 10px 16px;
+      display: flex;
+      justify-content: center;
+      z-index: 15;
+    }
+    #shelf {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      min-height: 92px;
+    }
+    .ingredient {
+      background: #fff;
+      border: 3px solid #f4cbb2;
+      border-radius: 18px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: grab;
+      box-shadow: 0 5px 0 #c99a70;
+      touch-action: none;
+      transition: transform 0.15s;
+    }
+    .ingredient:hover { transform: translateY(-3px); }
+    .ingredient.special {
+      border-color: #ff758f;
+      background: linear-gradient(180deg, #fff5f8, #ffe3ec);
+      box-shadow: 0 5px 0 #d97a92;
+    }
+    .ingredient svg { width: 42px; height: 42px; margin-bottom: 2px; }
+    .ingredient.dragging {
+      position: fixed;
+      z-index: 1000;
+      pointer-events: none;
+      transform: scale(1.2) rotate(-6deg);
+      box-shadow: 0 14px 24px rgba(0,0,0,0.25);
+    }
+
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.5rem;
+      animation: floatUp 0.9s ease-out forwards;
+      z-index: 999;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-85px) scale(1.5); opacity: 0; }
+    }
   </style>
 </head>
 <body>
+
+  <div class="kitchen-bg-decor">
+    <div class="window"><div class="sun"></div></div>
+    <div class="bunting">
+      <div class="flag"></div><div class="flag"></div><div class="flag"></div>
+      <div class="flag"></div><div class="flag"></div><div class="flag"></div>
+    </div>
+  </div>
+
   <header>
-    <h1>La Cucina della Patatina &amp; del Cuore</h1>
-    <span class="step-badge" id="step-badge">Step 1/4</span>
+    <h1>🥔 La Cucina del Cuore</h1>
+    <div class="header-right">
+      <span class="step-badge" id="step-badge">Step 1/4</span>
+      <button id="sound-btn" title="Attiva/Disattiva audio">🔊</button>
+    </div>
   </header>
+
   <div id="instruction">Trascina gli ingredienti nella ciotola!</div>
+
   <div id="stage">
+    <!-- Ciotola -->
     <div id="bowl-zone">
-      <div id="batter"></div>
-      <svg class="bowl-svg" viewBox="0 0 220 140">
-        <ellipse cx="110" cy="40" rx="95" ry="22" fill="#e6b89c" stroke="#5c3d2e" stroke-width="4"/>
-        <path d="M15 40 C15 115, 205 115, 205 40 Z" fill="#f4cbb2" stroke="#5c3d2e" stroke-width="4"/>
-        <path d="M40 55 C45 95, 175 95, 180 55" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
-      </svg>
       <div id="mix-bar-wrap"><div id="mix-bar"></div></div>
+      <div id="whisk">🥄</div>
+      <div id="batter"><div id="batter-swirl"></div></div>
+      <svg class="bowl-svg" viewBox="0 0 230 145">
+        <ellipse cx="115" cy="40" rx="98" ry="24" fill="#d4a373" stroke="#5c3d2e" stroke-width="4.5"/>
+        <path d="M17 40 C17 120, 213 120, 213 40 Z" fill="#ffb4a2" stroke="#5c3d2e" stroke-width="4.5"/>
+        <!-- Cuoricino decorativo sulla ciotola -->
+        <path d="M115 98 C115 98 96 86 96 74 C96 67 101 63 107 63 C111 63 114 66 115 68 C116 66 119 63 123 63 C129 63 134 67 134 74 C134 86 115 98 115 98 Z" fill="#fff0f5" stroke="#d65a6e" stroke-width="2.5"/>
+        <path d="M40 58 C45 90, 70 102, 85 106" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+      </svg>
     </div>
+
+    <!-- Forno -->
     <div id="oven-zone">
+      <div class="oven-knobs">
+        <div class="knob"></div><div class="knob"></div><div class="knob"></div>
+      </div>
       <div id="oven-window">❤️</div>
-      <div id="oven-timer">Pronto a infornare!</div>
+      <div id="oven-timer">Tocca per infornare!</div>
     </div>
+
+    <!-- Torta Finale -->
     <div id="final-cake">
-      <svg width="170" height="150" viewBox="0 0 180 160">
-        <path d="M90 145 C90 145 15 95 15 48 C15 22 36 8 58 8 C74 8 85 18 90 28 C95 18 106 8 122 8 C144 8 165 22 165 48 C165 95 90 145 90 145 Z" fill="#ff758f" stroke="#5c3d2e" stroke-width="5"/>
+      <svg width="180" height="155" viewBox="0 0 180 160">
+        <!-- Piatto -->
+        <ellipse cx="90" cy="142" rx="82" ry="14" fill="#fff" stroke="#f4cbb2" stroke-width="4"/>
+        <!-- Torta a cuore -->
+        <path d="M90 140 C90 140 16 92 16 48 C16 22 36 8 58 8 C74 8 85 18 90 28 C95 18 106 8 122 8 C144 8 164 22 164 48 C164 92 90 140 90 140 Z" fill="#ff758f" stroke="#5c3d2e" stroke-width="5"/>
         <path d="M35 48 C35 32 48 24 60 24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
-        <circle cx="65" cy="60" r="6" fill="#fff0f5"/>
-        <circle cx="115" cy="60" r="6" fill="#fff0f5"/>
-        <circle cx="90" cy="85" r="7" fill="#ffe066"/>
-        <text x="90" y="55" font-size="22" text-anchor="middle">🍓</text>
+        <!-- Glasse e decorazioni -->
+        <circle cx="62" cy="64" r="6" fill="#fff0f5"/>
+        <circle cx="118" cy="64" r="6" fill="#fff0f5"/>
+        <circle cx="90" cy="92" r="7" fill="#ffe066"/>
+        <text x="90" y="56" font-size="24" text-anchor="middle">🍓</text>
       </svg>
       <h2 style="margin:6px 0 0; color:#d65a6e;">La Torta Perfetta è pronta!</h2>
-      <div class="dedication">Fatta con farina 00, latte fresco, zucchero, uova...<br>ma soprattutto con <strong>Amore, Pazienza, Felicità</strong> e l'aiuto segreto della tua <strong>Patatina</strong>! ❤️</div>
+      <div class="dedication">
+        Fatta con farina 00, latte fresco, zucchero, uova...<br>
+        ma soprattutto con <strong>Amore, Pazienza, Felicità</strong> e tutti gli ingredienti segreti lanciati dalla tua <strong>Patatina</strong>! ❤️
+      </div>
       <button id="restart-btn">Cucina di nuovo</button>
     </div>
+
+    <!-- Patatina Aiutante Animata -->
     <div id="potato-helper">
-      <div id="potato-bubble">Ops, mancava un po' di pazienza!</div>
-      <svg width="85" height="95" viewBox="0 0 100 115">
-        <path d="M30 28 C20 12, 42 5, 50 16 C58 5, 80 12, 70 28 Z" fill="#ffffff" stroke="#5c3d2e" stroke-width="3"/>
-        <rect x="30" y="25" width="40" height="10" rx="3" fill="#ffffff" stroke="#5c3d2e" stroke-width="3"/>
-        <ellipse cx="50" cy="70" rx="32" ry="38" fill="#d4a373" stroke="#5c3d2e" stroke-width="4"/>
-        <circle cx="38" cy="62" r="4" fill="#5c3d2e"/>
-        <circle cx="62" cy="62" r="4" fill="#5c3d2e"/>
-        <circle cx="30" cy="70" r="5" fill="#ff9ebb" opacity="0.7"/>
-        <circle cx="70" cy="70" r="5" fill="#ff9ebb" opacity="0.7"/>
-        <path d="M43 74 Q50 81 57 74" fill="none" stroke="#5c3d2e" stroke-width="3" stroke-linecap="round"/>
+      <div id="potato-bubble">Arrivo con il mio ingrediente segreto!</div>
+      <svg class="potato-svg" width="96" height="110" viewBox="0 0 110 125">
+        <!-- Cappello da chef -->
+        <path d="M32 30 C20 12, 44 4, 55 16 C66 4, 90 12, 78 30 Z" fill="#ffffff" stroke="#5c3d2e" stroke-width="3.5"/>
+        <rect x="33" y="26" width="44" height="11" rx="4" fill="#ffffff" stroke="#5c3d2e" stroke-width="3.5"/>
+        <!-- Braccino sinistro (quello che lancia!) -->
+        <path d="M24 72 Q8 58 14 44" fill="none" stroke="#5c3d2e" stroke-width="5" stroke-linecap="round"/>
+        <!-- Braccino destro -->
+        <path d="M86 72 Q100 66 96 54" fill="none" stroke="#5c3d2e" stroke-width="5" stroke-linecap="round"/>
+        <!-- Corpo patata -->
+        <ellipse cx="55" cy="72" rx="34" ry="40" fill="#d4a373" stroke="#5c3d2e" stroke-width="4"/>
+        <!-- Occhi brillanti e guance -->
+        <circle cx="42" cy="64" r="4.5" fill="#5c3d2e"/>
+        <circle cx="68" cy="64" r="4.5" fill="#5c3d2e"/>
+        <circle cx="40.5" cy="62.5" r="1.5" fill="#fff"/>
+        <circle cx="66.5" cy="62.5" r="1.5" fill="#fff"/>
+        <circle cx="33" cy="73" r="6" fill="#ff9ebb" opacity="0.75"/>
+        <circle cx="77" cy="73" r="6" fill="#ff9ebb" opacity="0.75"/>
+        <!-- Sorriso -->
+        <path d="M47 77 Q55 86 63 77" fill="none" stroke="#5c3d2e" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- Piedini -->
+        <ellipse cx="42" cy="112" rx="9" ry="5" fill="#b07d4f" stroke="#5c3d2e" stroke-width="3"/>
+        <ellipse cx="68" cy="112" rx="9" ry="5" fill="#b07d4f" stroke="#5c3d2e" stroke-width="3"/>
       </svg>
     </div>
   </div>
-  <div id="shelf"></div>
+
+  <div id="counter">
+    <div id="shelf"></div>
+  </div>
+
   <script>
+    // Audio leggero via Web Audio API (nessun file esterno necessario)
+    let audioCtx = null;
+    let soundOn = true;
+    const soundBtn = document.getElementById('sound-btn');
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    });
+    function playTone(freq, type = 'sine', dur = 0.14) {
+      if (!soundOn) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }
+
+    // Ingredienti con icone SVG personalizzate
     const ingredientsList = [
-      { id: 'farina', label: 'Farina 00', emoji: '🌾', special: false },
-      { id: 'zucchero', label: 'Zucchero', emoji: '🍬', special: false },
-      { id: 'latte', label: 'Latte fresco', emoji: '🥛', special: false },
-      { id: 'uova', label: 'Uova', emoji: '🥚', special: false },
-      { id: 'amore', label: 'Amore', emoji: '❤️', special: true },
-      { id: 'pazienza', label: 'Pazienza', emoji: '🕊️', special: true },
-      { id: 'felicita', label: 'Felicità', emoji: '✨', special: true }
+      {
+        id: 'farina', label: 'Farina 00', emoji: '🌾', special: false,
+        svg: `<svg viewBox="0 0 60 60"><path d="M16 14 L44 14 L48 52 L12 52 Z" fill="#fff5e4" stroke="#5c3d2e" stroke-width="3"/><path d="M18 14 L22 6 L38 6 L42 14 Z" fill="#f4cbb2" stroke="#5c3d2e" stroke-width="3"/><text x="30" y="38" font-size="14" font-weight="bold" text-anchor="middle" fill="#a98467">00</text></svg>`
+      },
+      {
+        id: 'zucchero', label: 'Zucchero', emoji: '🍬', special: false,
+        svg: `<svg viewBox="0 0 60 60"><rect x="16" y="18" width="28" height="32" rx="6" fill="#ffe5ec" stroke="#5c3d2e" stroke-width="3"/><rect x="20" y="10" width="20" height="8" rx="2" fill="#ff9ebb" stroke="#5c3d2e" stroke-width="3"/><circle cx="30" cy="34" r="7" fill="#fff"/></svg>`
+      },
+      {
+        id: 'latte', label: 'Latte fresco', emoji: '🥛', special: false,
+        svg: `<svg viewBox="0 0 60 60"><path d="M22 10 L38 10 L42 22 L42 52 L18 52 L18 22 Z" fill="#fff" stroke="#5c3d2e" stroke-width="3"/><rect x="18" y="30" width="24" height="12" fill="#a8dadc"/></svg>`
+      },
+      {
+        id: 'uova', label: 'Uova', emoji: '🥚', special: false,
+        svg: `<svg viewBox="0 0 60 60"><ellipse cx="30" cy="32" rx="16" ry="20" fill="#fde4cf" stroke="#5c3d2e" stroke-width="3"/><circle cx="24" cy="24" r="3" fill="#fff" opacity="0.7"/></svg>`
+      },
+      {
+        id: 'amore', label: 'Amore', emoji: '❤️', special: true,
+        svg: `<svg viewBox="0 0 60 60"><path d="M30 50 C30 50 8 36 8 20 C8 12 14 8 21 8 C26 8 29 11 30 14 C31 11 34 8 39 8 C46 8 52 12 52 20 C52 36 30 50 30 50 Z" fill="#ff758f" stroke="#5c3d2e" stroke-width="3"/></svg>`
+      },
+      {
+        id: 'pazienza', label: 'Pazienza', emoji: '🕊️', special: true,
+        svg: `<svg viewBox="0 0 60 60"><rect x="16" y="18" width="28" height="32" rx="8" fill="#d8f3dc" stroke="#5c3d2e" stroke-width="3"/><rect x="20" y="10" width="20" height="8" rx="3" fill="#74c69d" stroke="#5c3d2e" stroke-width="3"/><text x="30" y="40" font-size="16" text-anchor="middle">✨</text></svg>`
+      },
+      {
+        id: 'felicita', label: 'Felicità', emoji: '🌟', special: true,
+        svg: `<svg viewBox="0 0 60 60"><polygon points="30,6 37,22 54,24 41,36 45,53 30,44 15,53 19,36 6,24 23,22" fill="#ffd166" stroke="#5c3d2e" stroke-width="3"/></svg>`
+      }
     ];
-    const potatoQuotes = [
-      'Aggiungo un pizzico di pazienza extra!',
-      'Ops, ci volevano più abbracci!',
-      'Questo è il mio ingrediente segreto!',
-      'Un po\' di coccole in più non guastano mai!',
-      'Bravissima, sta venendo benissimo!'
+
+    const potatoEvents = [
+      { text: 'Ops, mancava un po\' di pazienza!', emoji: '🕊️' },
+      { text: 'Aggiungo un pizzico di coccole!', emoji: '🤗' },
+      { text: 'Un bacio extra non guasta mai!', emoji: '💋' },
+      { text: 'Questo è il mio ingrediente segreto!', emoji: '✨' }
     ];
+
     const shelf = document.getElementById('shelf');
     const bowlZone = document.getElementById('bowl-zone');
     const batter = document.getElementById('batter');
+    const whisk = document.getElementById('whisk');
     const instruction = document.getElementById('instruction');
     const stepBadge = document.getElementById('step-badge');
     const mixBarWrap = document.getElementById('mix-bar-wrap');
@@ -116,37 +634,85 @@
     const finalCake = document.getElementById('final-cake');
     const potatoHelper = document.getElementById('potato-helper');
     const potatoBubble = document.getElementById('potato-bubble');
+
     let addedCount = 0, phase = 'add', mixProgress = 0, potatoTimeout;
 
-    function spawnParticles(x, y, emoji) {
-      for (let i = 0; i < 6; i++) {
+    function spawnParticles(x, y, emoji, count = 7) {
+      for (let i = 0; i < count; i++) {
         const p = document.createElement('div');
         p.className = 'particle';
         p.textContent = emoji;
-        p.style.left = (x + (Math.random() * 50 - 25)) + 'px';
-        p.style.top = (y + (Math.random() * 20 - 10)) + 'px';
+        p.style.left = (x + (Math.random() * 60 - 30)) + 'px';
+        p.style.top = (y + (Math.random() * 24 - 12)) + 'px';
         document.body.appendChild(p);
         setTimeout(() => p.remove(), 900);
       }
     }
-    function showPotato(customText) {
-      potatoBubble.textContent = customText || potatoQuotes[Math.floor(Math.random() * potatoQuotes.length)];
-      potatoHelper.classList.add('show');
-      const rect = bowlZone.getBoundingClientRect();
-      spawnParticles(rect.left + rect.width / 2, rect.top + 40, '🥔');
-      clearTimeout(potatoTimeout);
-      potatoTimeout = setTimeout(() => potatoHelper.classList.remove('show'), 2600);
+
+    function bounceBowl() {
+      bowlZone.classList.add('bounce');
+      setTimeout(() => bowlZone.classList.remove('bounce'), 200);
     }
+
+    // La Patatina entra, salta e LANCIA fisicamente l'ingrediente nella ciotola!
+    function potatoTossIngredient(customText, customEmoji) {
+      const ev = potatoEvents[Math.floor(Math.random() * potatoEvents.length)];
+      const text = customText || ev.text;
+      const emoji = customEmoji || ev.emoji;
+
+      potatoBubble.textContent = text;
+      potatoHelper.classList.add('show');
+
+      setTimeout(() => {
+        potatoHelper.classList.add('toss');
+        playTone(520, 'triangle', 0.16);
+
+        // Calcola traiettoria parabolica dalla patatina alla ciotola
+        const pRect = potatoHelper.getBoundingClientRect();
+        const bRect = bowlZone.getBoundingClientRect();
+        const startX = pRect.left + 15;
+        const startY = pRect.top + 45;
+        const endX = bRect.left + bRect.width / 2;
+        const endY = bRect.top + 55;
+
+        const flyer = document.createElement('div');
+        flyer.className = 'flying-item';
+        flyer.textContent = emoji;
+        flyer.style.left = startX + 'px';
+        flyer.style.top = startY + 'px';
+        document.body.appendChild(flyer);
+
+        const anim = flyer.animate([
+          { transform: 'translate(0, 0) scale(0.8) rotate(0deg)' },
+          { transform: `translate(${(endX - startX) * 0.5}px, ${Math.min(-110, (endY - startY) - 80)}px) scale(1.3) rotate(-180deg)` },
+          { transform: `translate(${endX - startX}px, ${endY - startY}px) scale(0.9) rotate(-360deg)` }
+        ], { duration: 650, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' });
+
+        anim.onfinish = () => {
+          flyer.remove();
+          bounceBowl();
+          playTone(340, 'sine', 0.15);
+          spawnParticles(endX, endY, emoji, 8);
+        };
+
+        setTimeout(() => potatoHelper.classList.remove('toss'), 520);
+      }, 650);
+
+      clearTimeout(potatoTimeout);
+      potatoTimeout = setTimeout(() => potatoHelper.classList.remove('show'), 2900);
+    }
+
     function renderShelf() {
       shelf.innerHTML = '';
       ingredientsList.forEach(item => {
         const el = document.createElement('div');
         el.className = 'ingredient' + (item.special ? ' special' : '');
-        el.innerHTML = `<span class="emoji">${item.emoji}</span><span>${item.label}</span>`;
+        el.innerHTML = `${item.svg}<span>${item.label}</span>`;
         enableDrag(el, item);
         shelf.appendChild(el);
       });
     }
+
     function enableDrag(el, item) {
       let dragging = false;
       el.addEventListener('pointerdown', (e) => {
@@ -154,6 +720,7 @@
         dragging = true;
         el.setPointerCapture(e.pointerId);
         el.classList.add('dragging');
+        playTone(440, 'sine', 0.06);
         moveEl(e);
       });
       el.addEventListener('pointermove', (e) => { if (dragging) moveEl(e); });
@@ -163,13 +730,20 @@
         el.classList.remove('dragging');
         el.style.left = ''; el.style.top = '';
         const bowlRect = bowlZone.getBoundingClientRect();
-        if (e.clientX >= bowlRect.left - 20 && e.clientX <= bowlRect.right + 20 && e.clientY >= bowlRect.top - 30 && e.clientY <= bowlRect.bottom + 20) {
-          spawnParticles(e.clientX, e.clientY, item.emoji);
+        if (e.clientX >= bowlRect.left - 30 && e.clientX <= bowlRect.right + 30 && e.clientY >= bowlRect.top - 40 && e.clientY <= bowlRect.bottom + 30) {
+          playTone(587, 'sine', 0.12);
+          bounceBowl();
+          spawnParticles(e.clientX, e.clientY, item.emoji, 8);
           el.remove();
           addedCount++;
-          batter.style.opacity = Math.min(1, addedCount / ingredientsList.length + 0.2);
-          if (addedCount === 2 || addedCount === 5) setTimeout(() => showPotato(), 250);
-          if (addedCount === ingredientsList.length) startMixPhase();
+          batter.style.opacity = Math.min(1, addedCount / ingredientsList.length + 0.25);
+
+          if (addedCount === 2 || addedCount === 5) {
+            setTimeout(() => potatoTossIngredient(), 280);
+          }
+          if (addedCount === ingredientsList.length) {
+            setTimeout(() => startMixPhase(), 500);
+          }
         }
       });
       function moveEl(e) {
@@ -177,63 +751,92 @@
         el.style.top = (e.clientY - el.offsetHeight / 2) + 'px';
       }
     }
+
     function startMixPhase() {
       phase = 'mix';
       stepBadge.textContent = 'Step 2/4';
       instruction.textContent = 'Muovi il dito o il mouse nella ciotola per mescolare!';
-      shelf.innerHTML = '<div style="font-weight:700; color:#5c3d2e;">Mescola bene l\'impasto dentro la ciotola! 🥄</div>';
+      shelf.innerHTML = '<div style="font-weight:700; color:#fff; font-size:1rem; text-shadow:0 2px 4px rgba(0,0,0,0.2);">Mescola bene l\'impasto! 🥄</div>';
       mixBarWrap.style.display = 'block';
+      whisk.style.display = 'block';
+      potatoTossIngredient('Mescola con amore!', '❤️');
     }
+
     bowlZone.addEventListener('pointermove', (e) => {
       if (phase !== 'mix' || (e.buttons === 0 && e.pointerType === 'mouse')) return;
-      mixProgress = Math.min(100, mixProgress + 1.8);
+      whisk.classList.add('stirring');
+      mixProgress = Math.min(100, mixProgress + 2.0);
       mixBar.style.width = mixProgress + '%';
-      batter.style.background = mixProgress > 50 ? '#ffd6e0' : '#ffe5d9';
-      batter.style.transform = `scale(${1 + Math.sin(mixProgress) * 0.05})`;
-      if (Math.random() < 0.25) spawnParticles(e.clientX, e.clientY, '✨');
-      if (mixProgress >= 100) startBakePhase();
+      batter.style.background = mixProgress > 50
+        ? 'radial-gradient(circle at 40% 35%, #ffe5ec, #ffb4c8)'
+        : 'radial-gradient(circle at 40% 35%, #fff9e6, #ffe0b5)';
+      batter.style.transform = `scale(${1 + Math.sin(mixProgress) * 0.06})`;
+      if (Math.random() < 0.22) {
+        spawnParticles(e.clientX, e.clientY, '✨', 2);
+        playTone(300 + mixProgress * 4, 'triangle', 0.05);
+      }
+      if (mixProgress >= 100) {
+        whisk.classList.remove('stirring');
+        startBakePhase();
+      }
     });
+
+    bowlZone.addEventListener('pointerup', () => whisk.classList.remove('stirring'));
+
     function startBakePhase() {
       phase = 'bake';
       stepBadge.textContent = 'Step 3/4';
       instruction.textContent = 'Tocca il forno per cuocere la torta a forma di cuore!';
       bowlZone.style.display = 'none';
       ovenZone.style.display = 'flex';
-      shelf.innerHTML = '<div style="font-weight:700; color:#5c3d2e;">Premi sul forno qui sopra per infornare 🔥</div>';
-      showPotato('Attenta a non bruciarla!');
+      shelf.innerHTML = '<div style="font-weight:700; color:#fff; font-size:1rem; text-shadow:0 2px 4px rgba(0,0,0,0.2);">Premi sul forno per iniziare la cottura! 🔥</div>';
+      potatoTossIngredient('Attenta a non bruciarla!', '🔥');
     }
+
     ovenZone.addEventListener('click', () => {
       if (phase !== 'bake') return;
       phase = 'baking';
       ovenWindow.classList.add('baking');
+      playTone(400, 'sine', 0.12);
       let sec = 3;
       ovenTimer.textContent = `Cottura: ${sec}s...`;
       const interval = setInterval(() => {
         sec--;
-        if (sec > 0) ovenTimer.textContent = `Cottura: ${sec}s...`;
-        else { clearInterval(interval); showFinalCake(); }
+        if (sec > 0) {
+          ovenTimer.textContent = `Cottura: ${sec}s...`;
+          playTone(440 + (3 - sec) * 80, 'sine', 0.1);
+        } else {
+          clearInterval(interval);
+          playTone(880, 'sine', 0.4);
+          showFinalCake();
+        }
       }, 1000);
     });
+
     function showFinalCake() {
       phase = 'done';
       stepBadge.textContent = 'Step 4/4';
-      instruction.textContent = 'Ding! La nostra torta è pronta!';
+      instruction.textContent = 'Ding! La nostra torta è pronta! 🎉';
       ovenZone.style.display = 'none';
       finalCake.style.display = 'flex';
       shelf.innerHTML = '';
-      showPotato('Perfetta! La adorerà!');
-      spawnParticles(window.innerWidth / 2, window.innerHeight / 2, '❤️');
+      potatoTossIngredient('Perfetta! La adorerà!', '💖');
+      spawnParticles(window.innerWidth / 2, window.innerHeight / 2, '❤️', 14);
     }
+
     document.getElementById('restart-btn').addEventListener('click', () => {
       addedCount = 0; mixProgress = 0; phase = 'add';
       stepBadge.textContent = 'Step 1/4';
       instruction.textContent = 'Trascina gli ingredienti nella ciotola!';
-      batter.style.opacity = 0; batter.style.background = '#fff3d6';
+      batter.style.opacity = 0;
+      batter.style.background = 'radial-gradient(circle at 40% 35%, #fff9e6, #ffe5b4)';
       mixBarWrap.style.display = 'none'; mixBar.style.width = '0%';
-      ovenWindow.classList.remove('baking'); ovenTimer.textContent = 'Pronto a infornare!';
+      whisk.style.display = 'none';
+      ovenWindow.classList.remove('baking'); ovenTimer.textContent = 'Tocca per infornare!';
       finalCake.style.display = 'none'; ovenZone.style.display = 'none'; bowlZone.style.display = 'flex';
       renderShelf();
     });
+
     renderShelf();
   </script>
 </body>

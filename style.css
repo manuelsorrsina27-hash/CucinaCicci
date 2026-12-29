@@ -637,3 +637,128 @@ html, body {
   transform: translateX(-50%) !important;
   z-index: 45 !important;
 }
+
+/* === OTTIMIZZAZIONE MOBILE === */
+html, body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.game-container,
+.item,
+#bowl-zone,
+#filling-canvas,
+#pan-zone,
+#chopper-zone {
+  touch-action: none;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  /* Rimuove i min-width fissi che sballano le proporzioni sul 16:9 piccolo */
+  #scale-zone   { min-width: 0 !important; width: 18% !important; }
+  #bowl-zone    { min-width: 0 !important; width: 17% !important; }
+  #chopper-zone { min-width: 0 !important; width: 17% !important; }
+  #pan-zone     { min-width: 0 !important; width: 20% !important; }
+  #potato-helper { min-width: 0 !important; width: 10.5% !important; }
+
+  .ui-header {
+    top: 1.5%; left: 1.5%; right: 1.5%;
+    gap: 4px;
+  }
+  .title-box {
+    padding: 2px 7px;
+    border-width: 1.5px;
+    font-size: clamp(0.5rem, 1.5vw, 0.72rem);
+  }
+  .instruction-bubble {
+    padding: 2px 8px;
+    border-width: 1.5px;
+    font-size: clamp(0.48rem, 1.4vw, 0.7rem);
+  }
+  .step-badge {
+    padding: 2px 7px;
+    border-width: 1.5px;
+    font-size: clamp(0.46rem, 1.3vw, 0.68rem);
+  }
+  #sound-btn {
+    width: 22px; height: 22px;
+    font-size: 0.65rem;
+    border-width: 1.5px;
+  }
+
+  .item {
+    padding: 2px 3px;
+    border-width: 1.5px;
+    border-radius: 7px;
+    font-size: clamp(0.36rem, 1.1vw, 0.55rem);
+  }
+  .item svg {
+    width: clamp(12px, 2.8vw, 24px);
+    height: clamp(12px, 2.8vw, 24px);
+  }
+
+  .scale-body { padding: 3px 4px; border-width: 2px; border-radius: 10px 10px 5px 5px; }
+  .scale-plate { height: 6px; border-width: 1.5px; }
+  .scale-neck { height: 4px; border-width: 1.5px; }
+  .scale-lcd { font-size: clamp(0.5rem, 1.7vw, 0.85rem); padding: 1px 2px; border-width: 1.5px; }
+  .scale-sub { font-size: clamp(0.34rem, 1vw, 0.52rem); }
+
+  .chopper-hint {
+    padding: 1px 6px;
+    border-width: 1.5px;
+    font-size: clamp(0.42rem, 1.1vw, 0.62rem);
+  }
+
+  #spread-bar-wrap { width: min(145px, 28vw); height: 9px; }
+  .controls-stack { gap: 3px; }
+  .deco-toolbar {
+    padding: 2px 4px;
+    gap: 3px;
+    border-width: 1.5px;
+    border-radius: 9px;
+    max-width: 92vw;
+    overflow-x: auto;
+  }
+  .toolbar-label { font-size: clamp(0.42rem, 1.2vw, 0.62rem); }
+  .glaze-btn { width: 15px; height: 15px; border-width: 1.5px; }
+  .deco-btn { font-size: clamp(0.44rem, 1.2vw, 0.65rem); padding: 2px 5px; }
+  .action-btn { font-size: clamp(0.46rem, 1.3vw, 0.7rem); padding: 3px 10px; border-width: 1.5px; }
+
+  #potato-bubble {
+    font-size: clamp(0.38rem, 1.1vw, 0.58rem);
+    padding: 2px 5px;
+    border-width: 1.5px;
+  }
+  #oven-label {
+    font-size: clamp(0.42rem, 1.2vw, 0.68rem);
+    padding: 2px 6px;
+    border-width: 1.5px;
+  }
+
+  .start-card, .final-card {
+    padding: 16px 20px;
+    border-width: 3px;
+    border-radius: 20px;
+  }
+}
+
+/* Avviso discreto solo quando il telefono è in verticale */
+@media (orientation: portrait) and (max-width: 700px) {
+  .game-wrapper::after {
+    content: 'Ruota il telefono in orizzontale per giocare meglio 🔄';
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.94);
+    color: #d65a6e;
+    border: 2px solid #ff9ebb;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(92, 61, 46, 0.16);
+    pointer-events: none;
+    z-index: 95;
+  }
+}

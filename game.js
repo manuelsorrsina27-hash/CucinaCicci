@@ -299,8 +299,8 @@ function renderShelves() {
 
         const targetRect = (step === 'weigh' ? scaleZone : bowlZone).getBoundingClientRect();
         const hit =
-          e.clientX >= targetRect.left - 28 && e.clientX <= targetRect.right + 28 &&
-          e.clientY >= targetRect.top - 32 && e.clientY <= targetRect.bottom + 24;
+          e.clientX >= targetRect.left - 42 && e.clientX <= targetRect.right + 42 &&
+          e.clientY >= targetRect.top - 42 && e.clientY <= targetRect.bottom + 34;
         if (!hit) return;
 
         if (step === 'weigh' && item.id === 'farina') {
@@ -372,7 +372,7 @@ function renderShelves() {
 
 // Step 4: Mescolare
 bowlZone.addEventListener('pointermove', (e) => {
-  if (step !== 'mix' || (e.buttons === 0 && e.pointerType === 'mouse')) return;
+  if (step !== 'mix' || (e.buttons === 0 && e.pointerType === 'mouse')) return; e.preventDefault();
   whisk.classList.add('stirring');
   mixProgress = Math.min(100, mixProgress + 2.4);
   mixBar.style.width = mixProgress + '%';
@@ -597,4 +597,5 @@ finishBtn.addEventListener('click', (e) => {
 document.getElementById('restart-btn').addEventListener('click', () => location.reload());
 
 renderShelves();
+
 
